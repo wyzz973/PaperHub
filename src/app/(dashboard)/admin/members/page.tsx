@@ -35,11 +35,11 @@ export default async function AdminMembersPage() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="email">邮箱</Label>
-              <Input id="email" name="email" type="email" required placeholder="邮箱" />
+              <Input id="email" name="email" type="email" required placeholder="邮箱" autoComplete="off" />
             </div>
             <div className="space-y-2">
               <Label htmlFor="password">密码</Label>
-              <Input id="password" name="password" type="password" required placeholder="密码" />
+              <Input id="password" name="password" type="password" required placeholder="密码" autoComplete="new-password" />
             </div>
             <Button type="submit">添加</Button>
           </form>

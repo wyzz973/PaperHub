@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Plus, Search } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireAuth } from "@/lib/auth";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PaperCard } from "@/components/paper-card";
 
@@ -52,10 +51,13 @@ export default async function PapersPage({
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="font-cal text-2xl text-charcoal">论文池</h1>
-        <Button render={<Link href="/papers/new" />}>
-          <Plus className="size-4" data-icon="inline-start" />
+        <Link
+          href="/papers/new"
+          className="inline-flex items-center gap-2 rounded-md bg-charcoal px-4 py-2 text-sm font-medium text-white hover:opacity-70 transition-opacity"
+        >
+          <Plus className="size-4" />
           添加论文
-        </Button>
+        </Link>
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -72,24 +74,26 @@ export default async function PapersPage({
         </form>
 
         <div className="flex gap-1.5">
-          {STATUS_FILTERS.map((f) => (
-            <Button
-              key={f.value}
-              variant={status === f.value ? "default" : "outline"}
-              size="sm"
-              render={
-                <Link
-                  href={`/papers?${new URLSearchParams({
-                    ...(q ? { q } : {}),
-                    ...(f.value ? { status: f.value } : {}),
-                    ...(tag ? { tag } : {}),
-                  }).toString()}`}
-                />
-              }
-            >
-              {f.label}
-            </Button>
-          ))}
+          {STATUS_FILTERS.map((f) => {
+            const isActive = status === f.value;
+            return (
+              <Link
+                key={f.value}
+                href={`/papers?${new URLSearchParams({
+                  ...(q ? { q } : {}),
+                  ...(f.value ? { status: f.value } : {}),
+                  ...(tag ? { tag } : {}),
+                }).toString()}`}
+                className={`inline-flex items-center rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                  isActive
+                    ? "bg-charcoal text-white"
+                    : "border border-border-gray bg-white text-charcoal hover:bg-light-gray"
+                }`}
+              >
+                {f.label}
+              </Link>
+            );
+          })}
         </div>
       </div>
 
