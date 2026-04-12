@@ -66,7 +66,9 @@ export default function NewPaperPage() {
       if (parseRes.ok && parseData.metadata) {
         const m = parseData.metadata;
         if (m.title) setTitle(m.title);
-        if (m.authors) setAuthors(m.authors);
+        if (m.authors) {
+          setAuthors(Array.isArray(m.authors) ? m.authors.filter(Boolean).join(", ") : m.authors);
+        }
         if (m.year) setYear(String(m.year));
         if (m.venue) setVenue(m.venue);
         if (m.doi) setDoi(m.doi);
@@ -90,11 +92,15 @@ export default function NewPaperPage() {
       if (res.ok && data.metadata) {
         const m = data.metadata;
         if (m.title) setTitle(m.title);
-        if (m.authors) setAuthors(m.authors);
+        if (m.authors) {
+          setAuthors(Array.isArray(m.authors) ? m.authors.filter(Boolean).join(", ") : m.authors);
+        }
         if (m.year) setYear(String(m.year));
         if (m.venue) setVenue(m.venue);
         if (m.doi) setDoi(m.doi);
         if (m.abstract) setAbstract(m.abstract);
+      } else if (data.error) {
+        console.warn("Lookup returned error:", data.error);
       }
     } catch (err) {
       console.error("Lookup failed:", err);

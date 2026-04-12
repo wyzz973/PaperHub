@@ -1,61 +1,105 @@
 import { NextRequest, NextResponse } from "next/server";
-import { assertAuthenticated } from "@/lib/session";
-import { parsePdfMetadata } from "@/lib/paper-metadata";
+import { getSession } from "@/lib/session";
+import { parsePdfMetadata, parseDoiOrArxiv } from "@/lib/paper-metadata";
+import { getAbsolutePath } from "@/lib/upload";
+import { readFile } from "fs/promises";
 
-const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
-
-export async function POST(request: NextRequest) {
-  // 1. Authentication
-  try {
-    await assertAuthenticated();
-  } catch {
+async function checkAuth() {
+  const session = await getSession();
+  if (!session.isLoggedIn) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  return null;
+}
 
-  // 2. Parse FormData
-  let formData: FormData;
+// GET: DOI / arXiv ID lookup
+export async function GET(request: NextRequest) {
+  const authError = await checkAuth();
+  if (authError) return authError;
+
+  const lookup = request.nextUrl.searchParams.get("lookup");
+  if (!lookup?.trim()) {
+    return NextResponse.json(
+      { error: "Missing lookup parameter" },
+      { status: 400 }
+    );
+  }
+
   try {
-    formData = await request.formData();
-  } catch {
+    const metadata = await parseDoiOrArxiv(lookup.trim());
+    if (!metadata) {
+      return NextResponse.json(
+        { error: "未找到匹配的论文，请检查 DOI 或 arXiv ID", metadata: null },
+        { status: 404 }
+      );
+    }
+    return NextResponse.json({ metadata });
+  } catch (err) {
+    console.error("DOI/arXiv lookup failed:", err);
     return NextResponse.json(
-      { error: "Invalid form data" },
-      { status: 400 },
+      { error: "查询失败，请稍后重试", metadata: null },
+      { status: 500 }
     );
   }
+}
 
-  const file = formData.get("file");
-  if (!file || !(file instanceof File)) {
-    return NextResponse.json({ error: "No file provided" }, { status: 400 });
+// POST: PDF file upload parse OR path-based parse
+export async function POST(request: NextRequest) {
+  const authError = await checkAuth();
+  if (authError) return authError;
+
+  const contentType = request.headers.get("content-type") || "";
+
+  // Mode 1: JSON body with { path } — parse already-uploaded PDF
+  if (contentType.includes("application/json")) {
+    try {
+      const body = await request.json();
+      const path = body.path as string;
+      if (!path) {
+        return NextResponse.json({ error: "Missing path" }, { status: 400 });
+      }
+
+      const absPath = getAbsolutePath(path);
+      const buffer = await readFile(absPath);
+      const metadata = await parsePdfMetadata(buffer);
+      return NextResponse.json({ metadata });
+    } catch (err) {
+      console.error("PDF path parse failed:", err);
+      return NextResponse.json(
+        { error: "Failed to parse PDF", metadata: null },
+        { status: 500 }
+      );
+    }
   }
 
-  // 3. Validate it's a PDF
-  if (file.size === 0) {
-    return NextResponse.json({ error: "File is empty" }, { status: 400 });
-  }
-  if (file.size > MAX_FILE_SIZE) {
-    return NextResponse.json(
-      { error: "File exceeds 50MB limit" },
-      { status: 400 },
-    );
-  }
-  const ext = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
-  if (ext !== ".pdf") {
-    return NextResponse.json(
-      { error: "Only PDF files are supported for metadata parsing" },
-      { status: 400 },
-    );
-  }
-
-  // 4. Parse metadata
+  // Mode 2: FormData with file — parse inline PDF
   try {
+    const formData = await request.formData();
+    const file = formData.get("file");
+    if (!file || !(file instanceof File)) {
+      return NextResponse.json({ error: "No file provided" }, { status: 400 });
+    }
+
+    if (file.size === 0) {
+      return NextResponse.json({ error: "File is empty" }, { status: 400 });
+    }
+
+    const ext = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
+    if (ext !== ".pdf") {
+      return NextResponse.json(
+        { error: "Only PDF files are supported" },
+        { status: 400 }
+      );
+    }
+
     const buffer = Buffer.from(await file.arrayBuffer());
     const metadata = await parsePdfMetadata(buffer);
-    return NextResponse.json(metadata);
+    return NextResponse.json({ metadata });
   } catch (err) {
-    console.error("PDF metadata parsing failed:", err);
+    console.error("PDF parse failed:", err);
     return NextResponse.json(
-      { error: "Failed to parse PDF metadata" },
-      { status: 500 },
+      { error: "Failed to parse PDF", metadata: null },
+      { status: 500 }
     );
   }
 }
