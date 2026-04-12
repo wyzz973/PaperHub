@@ -1,0 +1,97 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - complementary [ref=e3]:
+      - generic [ref=e4]: 论文汇报
+      - navigation [ref=e5]:
+        - link "仪表盘" [ref=e6] [cursor=pointer]:
+          - /url: /
+          - img [ref=e7]
+          - text: 仪表盘
+        - link "论文池" [ref=e12] [cursor=pointer]:
+          - /url: /papers
+          - img [ref=e13]
+          - text: 论文池
+        - link "组会" [ref=e15] [cursor=pointer]:
+          - /url: /sessions
+          - img [ref=e16]
+          - text: 组会
+        - link "排班" [ref=e18] [cursor=pointer]:
+          - /url: /schedule
+          - img [ref=e19]
+          - text: 排班
+        - link "统计" [ref=e22] [cursor=pointer]:
+          - /url: /stats
+          - img [ref=e23]
+          - text: 统计
+        - separator [ref=e25]
+        - paragraph [ref=e26]: Admin
+        - link "成员管理" [ref=e27] [cursor=pointer]:
+          - /url: /admin/members
+          - img [ref=e28]
+          - text: 成员管理
+        - link "系统设置" [ref=e33] [cursor=pointer]:
+          - /url: /admin/settings
+          - img [ref=e34]
+          - text: 系统设置
+    - generic [ref=e37]:
+      - banner [ref=e38]:
+        - button "A Admin" [ref=e39]:
+          - generic [ref=e41]: A
+          - generic [ref=e42]: Admin
+      - main [ref=e43]:
+        - generic [ref=e44]:
+          - heading "添加论文" [level=1] [ref=e45]
+          - generic [ref=e46]:
+            - tablist [ref=e47]:
+              - tab "上传 PDF" [selected] [ref=e48]
+              - tab "手动填写" [ref=e49]
+              - tab "DOI / arXiv" [ref=e50]
+            - tabpanel [ref=e51]:
+              - generic [ref=e52] [cursor=pointer]:
+                - img [ref=e53]
+                - paragraph [ref=e56]: 拖拽文件到此处，或点击选择文件
+          - generic [ref=e57]:
+            - generic [ref=e58]:
+              - generic [ref=e59]: 标题 *
+              - textbox "标题 *" [ref=e60]:
+                - /placeholder: 论文标题
+            - generic [ref=e61]:
+              - generic [ref=e62]: 作者
+              - textbox "作者" [ref=e63]:
+                - /placeholder: 作者列表，用逗号分隔
+            - generic [ref=e64]:
+              - generic [ref=e65]:
+                - generic [ref=e66]: 年份
+                - spinbutton "年份" [ref=e67]
+              - generic [ref=e68]:
+                - generic [ref=e69]: 会议 / 期刊
+                - textbox "会议 / 期刊" [ref=e70]:
+                  - /placeholder: e.g. CVPR, Nature
+            - generic [ref=e71]:
+              - generic [ref=e72]: DOI
+              - textbox "DOI" [ref=e73]:
+                - /placeholder: 10.xxxx/xxxxx
+            - generic [ref=e74]:
+              - generic [ref=e75]: 摘要
+              - textbox "摘要" [ref=e76]:
+                - /placeholder: 论文摘要
+            - generic [ref=e77]:
+              - generic [ref=e78]: 标签
+              - generic [ref=e79]:
+                - generic [ref=e80]:
+                  - generic [ref=e81] [cursor=pointer]: CV
+                  - generic [ref=e82] [cursor=pointer]: NLP
+                  - generic [ref=e83] [cursor=pointer]: 医学影像
+                  - generic [ref=e84] [cursor=pointer]: 多模态
+                  - generic [ref=e85] [cursor=pointer]: LLM
+                  - generic [ref=e86] [cursor=pointer]: 强化学习
+                  - generic [ref=e87] [cursor=pointer]: 图神经网络
+                  - generic [ref=e88] [cursor=pointer]: 语音
+                  - generic [ref=e89] [cursor=pointer]: 推荐系统
+                  - generic [ref=e90] [cursor=pointer]: 其他
+                - textbox "输入自定义标签后回车" [ref=e91]
+          - generic [ref=e92]:
+            - button "取消" [ref=e93]
+            - button "提交" [disabled]
+  - button "Open Next.js Dev Tools" [ref=e99] [cursor=pointer]:
+    - img [ref=e100]

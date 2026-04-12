@@ -1,0 +1,54 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - complementary [ref=e3]:
+      - generic [ref=e4]: 论文汇报
+      - navigation [ref=e5]:
+        - link "仪表盘" [ref=e6] [cursor=pointer]:
+          - /url: /
+          - img [ref=e7]
+          - text: 仪表盘
+        - link "论文池" [ref=e12] [cursor=pointer]:
+          - /url: /papers
+          - img [ref=e13]
+          - text: 论文池
+        - link "组会" [ref=e15] [cursor=pointer]:
+          - /url: /sessions
+          - img [ref=e16]
+          - text: 组会
+        - link "排班" [ref=e18] [cursor=pointer]:
+          - /url: /schedule
+          - img [ref=e19]
+          - text: 排班
+        - link "统计" [ref=e22] [cursor=pointer]:
+          - /url: /stats
+          - img [ref=e23]
+          - text: 统计
+        - separator [ref=e25]
+        - paragraph [ref=e26]: Admin
+        - link "成员管理" [ref=e27] [cursor=pointer]:
+          - /url: /admin/members
+          - img [ref=e28]
+          - text: 成员管理
+        - link "系统设置" [ref=e33] [cursor=pointer]:
+          - /url: /admin/settings
+          - img [ref=e34]
+          - text: 系统设置
+    - generic [ref=e37]:
+      - banner [ref=e38]:
+        - button "A Admin" [ref=e39]:
+          - generic [ref=e41]: A
+          - generic [ref=e42]: Admin
+      - main [ref=e43]:
+        - generic [ref=e44]:
+          - heading "组会列表" [level=1] [ref=e46]
+          - generic [ref=e47]:
+            - generic [ref=e48]:
+              - text: 组会日期
+              - textbox "组会日期" [ref=e49]
+            - button "创建组会" [ref=e50]:
+              - img
+              - text: 创建组会
+          - generic [ref=e51]: 暂无组会记录
+  - button "Open Next.js Dev Tools" [ref=e57] [cursor=pointer]:
+    - img [ref=e58]
+  - alert [ref=e61]

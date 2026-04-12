@@ -1,0 +1,6 @@
+[     123ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/0p7p_next_dist_0ltz4-8._.js:2431
+[     403ms] [LOG] [Fast Refresh] done in 380ms @ http://localhost:3000/_next/static/chunks/0p7p_next_dist_0ltz4-8._.js:2431
+[     482ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:3000/_next/static/chunks/0p7p_next_dist_0ltz4-8._.js:2431
+[     487ms] [WARNING] Failed to decode downloaded font: http://localhost:3000/fonts/CalSans-SemiBold.woff2 @ http://localhost:3000/schedule:0
+[     487ms] [WARNING] OTS parsing error: invalid sfntVersion: 168430090 @ http://localhost:3000/schedule:0
+[     490ms] [LOG] [HMR] connected @ http://localhost:3000/_next/static/chunks/0p7p_next_dist_0ltz4-8._.js:2431

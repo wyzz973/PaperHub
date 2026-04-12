@@ -1,0 +1,16 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e3]:
+    - generic [ref=e4]:
+      - heading "论文汇报管理" [level=1] [ref=e5]
+      - paragraph [ref=e6]: 登录以继续
+    - generic [ref=e7]:
+      - generic [ref=e8]:
+        - generic [ref=e9]: 邮箱
+        - textbox "邮箱" [ref=e10]:
+          - /placeholder: you@example.com
+      - generic [ref=e11]:
+        - generic [ref=e12]: 密码
+        - textbox "密码" [ref=e13]:
+          - /placeholder: ••••••••
+      - button "登录" [ref=e14]
+  - alert [ref=e15]

@@ -1,0 +1,84 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - complementary [ref=e3]:
+      - generic [ref=e4]: 论文汇报
+      - navigation [ref=e5]:
+        - link "仪表盘" [ref=e6] [cursor=pointer]:
+          - /url: /
+          - img [ref=e7]
+          - text: 仪表盘
+        - link "论文池" [ref=e12] [cursor=pointer]:
+          - /url: /papers
+          - img [ref=e13]
+          - text: 论文池
+        - link "组会" [ref=e15] [cursor=pointer]:
+          - /url: /sessions
+          - img [ref=e16]
+          - text: 组会
+        - link "排班" [ref=e18] [cursor=pointer]:
+          - /url: /schedule
+          - img [ref=e19]
+          - text: 排班
+        - link "统计" [ref=e22] [cursor=pointer]:
+          - /url: /stats
+          - img [ref=e23]
+          - text: 统计
+        - separator [ref=e25]
+        - paragraph [ref=e26]: Admin
+        - link "成员管理" [ref=e27] [cursor=pointer]:
+          - /url: /admin/members
+          - img [ref=e28]
+          - text: 成员管理
+        - link "系统设置" [ref=e33] [cursor=pointer]:
+          - /url: /admin/settings
+          - img [ref=e34]
+          - text: 系统设置
+    - generic [ref=e37]:
+      - banner [ref=e38]:
+        - button "A Admin" [ref=e39]:
+          - generic [ref=e41]: A
+          - generic [ref=e42]: Admin
+      - main [ref=e43]:
+        - generic [ref=e44]:
+          - heading "成员管理" [level=1] [ref=e45]
+          - generic [ref=e46]:
+            - generic [ref=e48]: 添加成员
+            - generic [ref=e50]:
+              - generic [ref=e51]:
+                - generic [ref=e52]: 姓名
+                - textbox "姓名" [ref=e53]
+              - generic [ref=e54]:
+                - generic [ref=e55]: 邮箱
+                - textbox "邮箱" [ref=e56]
+              - generic [ref=e57]:
+                - generic [ref=e58]: 密码
+                - textbox "密码" [ref=e59]
+              - button "添加" [ref=e60]
+          - generic [ref=e61]:
+            - generic [ref=e63]: 成员列表
+            - table [ref=e66]:
+              - rowgroup [ref=e67]:
+                - row "姓名 邮箱 角色 状态 汇报次数 添加论文 操作" [ref=e68]:
+                  - columnheader "姓名" [ref=e69]
+                  - columnheader "邮箱" [ref=e70]
+                  - columnheader "角色" [ref=e71]
+                  - columnheader "状态" [ref=e72]
+                  - columnheader "汇报次数" [ref=e73]
+                  - columnheader "添加论文" [ref=e74]
+                  - columnheader "操作" [ref=e75]
+              - rowgroup [ref=e76]:
+                - row "Admin admin@lab.local 管理员 在读 0 0 标记毕业" [ref=e77]:
+                  - cell "Admin" [ref=e78]:
+                    - link "Admin" [ref=e79] [cursor=pointer]:
+                      - /url: /members/cmnvt0gen0000d7fy243e4eip
+                  - cell "admin@lab.local" [ref=e80]
+                  - cell "管理员" [ref=e81]:
+                    - generic [ref=e82]: 管理员
+                  - cell "在读" [ref=e83]:
+                    - generic [ref=e84]: 在读
+                  - cell "0" [ref=e85]
+                  - cell "0" [ref=e86]
+                  - cell "标记毕业" [ref=e87]:
+                    - button "标记毕业" [ref=e89]
+  - button "Open Next.js Dev Tools" [ref=e95] [cursor=pointer]:
+    - img [ref=e96]

@@ -37,6 +37,9 @@ yarn-error.log*
 # App data
 data/
 
+# Playwright MCP
+.playwright-mcp/
+
 # vercel
 .vercel
 
