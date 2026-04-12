@@ -1,0 +1,284 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { FileUpload } from "@/components/file-upload";
+import { TagSelect } from "@/components/tag-select";
+import { PaperDedupAlert } from "@/components/paper-dedup-alert";
+import { addPaper } from "@/actions/papers";
+import type { DedupResult } from "@/lib/dedup";
+import { Loader2 } from "lucide-react";
+
+export default function NewPaperPage() {
+  const router = useRouter();
+  const [activeTab, setActiveTab] = useState("pdf");
+
+  // Form state
+  const [title, setTitle] = useState("");
+  const [authors, setAuthors] = useState("");
+  const [year, setYear] = useState("");
+  const [venue, setVenue] = useState("");
+  const [doi, setDoi] = useState("");
+  const [abstract, setAbstract] = useState("");
+  const [tags, setTags] = useState<string[]>([]);
+
+  // PDF upload state
+  const [pdfFile, setPdfFile] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [pdfPath, setPdfPath] = useState("");
+
+  // DOI/arXiv lookup
+  const [lookupId, setLookupId] = useState("");
+  const [lookingUp, setLookingUp] = useState(false);
+
+  // Dedup state
+  const [dedup, setDedup] = useState<DedupResult | null>(null);
+  const [dedupOpen, setDedupOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [forceAdd, setForceAdd] = useState(false);
+
+  async function handlePdfUpload(file: File) {
+    setPdfFile(file);
+    setUploading(true);
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const uploadRes = await fetch("/api/upload", {
+        method: "POST",
+        body: formData,
+      });
+      const uploadData = await uploadRes.json();
+      if (!uploadRes.ok) throw new Error(uploadData.error);
+      setPdfPath(uploadData.path);
+
+      const parseRes = await fetch("/api/parse-pdf", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ path: uploadData.path }),
+      });
+      const parseData = await parseRes.json();
+      if (parseRes.ok && parseData.metadata) {
+        const m = parseData.metadata;
+        if (m.title) setTitle(m.title);
+        if (m.authors) setAuthors(m.authors);
+        if (m.year) setYear(String(m.year));
+        if (m.venue) setVenue(m.venue);
+        if (m.doi) setDoi(m.doi);
+        if (m.abstract) setAbstract(m.abstract);
+      }
+    } catch (err) {
+      console.error("PDF upload/parse failed:", err);
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function handleLookup() {
+    if (!lookupId.trim()) return;
+    setLookingUp(true);
+    try {
+      const res = await fetch(
+        `/api/parse-pdf?lookup=${encodeURIComponent(lookupId.trim())}`
+      );
+      const data = await res.json();
+      if (res.ok && data.metadata) {
+        const m = data.metadata;
+        if (m.title) setTitle(m.title);
+        if (m.authors) setAuthors(m.authors);
+        if (m.year) setYear(String(m.year));
+        if (m.venue) setVenue(m.venue);
+        if (m.doi) setDoi(m.doi);
+        if (m.abstract) setAbstract(m.abstract);
+      }
+    } catch (err) {
+      console.error("Lookup failed:", err);
+    } finally {
+      setLookingUp(false);
+    }
+  }
+
+  async function handleSubmit(force = false) {
+    if (!title.trim()) return;
+    setSubmitting(true);
+
+    try {
+      const result = await addPaper({
+        title: title.trim(),
+        authors: authors.trim(),
+        year: year ? parseInt(year, 10) : undefined,
+        venue: venue.trim() || undefined,
+        doi: doi.trim() || undefined,
+        abstract: abstract.trim() || undefined,
+        tags,
+        pdfPath: pdfPath || undefined,
+        forceAdd: force,
+      });
+
+      if (!result.success && result.matchedPaper) {
+        setDedup({
+          isDuplicate: true,
+          confidence: (result as { confidence?: string }).confidence === "exact" ? "exact" : "high",
+          matchedPaper: result.matchedPaper,
+        });
+        setDedupOpen(true);
+        return;
+      }
+
+      if (result.success && "paper" in result) {
+        router.push(`/papers/${(result as { paper: { id: string } }).paper.id}`);
+      }
+    } catch (err) {
+      console.error("Submit failed:", err);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div className="mx-auto max-w-2xl space-y-6">
+      <h1 className="font-cal text-2xl text-charcoal">添加论文</h1>
+
+      <Tabs value={activeTab} onValueChange={(val) => setActiveTab(val as string)}>
+        <TabsList>
+          <TabsTrigger value="pdf">上传 PDF</TabsTrigger>
+          <TabsTrigger value="manual">手动填写</TabsTrigger>
+          <TabsTrigger value="lookup">DOI / arXiv</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="pdf" className="mt-4">
+          <FileUpload
+            accept="application/pdf"
+            selectedFile={pdfFile}
+            uploading={uploading}
+            onFileSelected={handlePdfUpload}
+            onClear={() => {
+              setPdfFile(null);
+              setPdfPath("");
+            }}
+          />
+        </TabsContent>
+
+        <TabsContent value="lookup" className="mt-4">
+          <div className="flex gap-2">
+            <Input
+              placeholder="输入 DOI 或 arXiv ID"
+              value={lookupId}
+              onChange={(e) => setLookupId(e.target.value)}
+              className="flex-1"
+            />
+            <Button onClick={handleLookup} disabled={lookingUp}>
+              {lookingUp && <Loader2 className="size-4 animate-spin" data-icon="inline-start" />}
+              查询
+            </Button>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="manual" className="mt-4">
+          <p className="text-sm text-mid-gray">请在下方直接填写论文信息。</p>
+        </TabsContent>
+      </Tabs>
+
+      <div className="space-y-4 rounded-xl border border-border-gray bg-card p-4">
+        <div className="space-y-1.5">
+          <Label htmlFor="title">标题 *</Label>
+          <Input
+            id="title"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="论文标题"
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="authors">作者</Label>
+          <Input
+            id="authors"
+            value={authors}
+            onChange={(e) => setAuthors(e.target.value)}
+            placeholder="作者列表，用逗号分隔"
+          />
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="year">年份</Label>
+            <Input
+              id="year"
+              type="number"
+              value={year}
+              onChange={(e) => setYear(e.target.value)}
+              placeholder="2024"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="venue">会议 / 期刊</Label>
+            <Input
+              id="venue"
+              value={venue}
+              onChange={(e) => setVenue(e.target.value)}
+              placeholder="e.g. CVPR, Nature"
+            />
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="doi">DOI</Label>
+          <Input
+            id="doi"
+            value={doi}
+            onChange={(e) => setDoi(e.target.value)}
+            placeholder="10.xxxx/xxxxx"
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="abstract">摘要</Label>
+          <Textarea
+            id="abstract"
+            value={abstract}
+            onChange={(e) => setAbstract(e.target.value)}
+            placeholder="论文摘要"
+            rows={4}
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <Label>标签</Label>
+          <TagSelect value={tags} onChange={setTags} />
+        </div>
+      </div>
+
+      <div className="flex justify-end gap-2">
+        <Button variant="outline" onClick={() => router.back()}>
+          取消
+        </Button>
+        <Button
+          onClick={() => handleSubmit(forceAdd)}
+          disabled={!title.trim() || submitting}
+        >
+          {submitting && <Loader2 className="size-4 animate-spin" data-icon="inline-start" />}
+          提交
+        </Button>
+      </div>
+
+      {dedup && (
+        <PaperDedupAlert
+          open={dedupOpen}
+          onOpenChange={setDedupOpen}
+          dedup={dedup}
+          onForceAdd={() => {
+            setDedupOpen(false);
+            setForceAdd(true);
+            handleSubmit(true);
+          }}
+        />
+      )}
+    </div>
+  );
+}

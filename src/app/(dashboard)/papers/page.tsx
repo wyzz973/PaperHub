@@ -1,0 +1,127 @@
+import Link from "next/link";
+import { Plus, Search } from "lucide-react";
+import { prisma } from "@/lib/prisma";
+import { requireAuth } from "@/lib/auth";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { PaperCard } from "@/components/paper-card";
+
+const STATUS_FILTERS = [
+  { value: "", label: "全部" },
+  { value: "PENDING", label: "待汇报" },
+  { value: "RECOMMENDED", label: "推荐" },
+  { value: "CLAIMED", label: "已认领" },
+  { value: "PRESENTED", label: "已汇报" },
+];
+
+export default async function PapersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; status?: string; tag?: string }>;
+}) {
+  await requireAuth();
+  const params = await searchParams;
+  const q = params.q ?? "";
+  const status = params.status ?? "";
+  const tag = params.tag ?? "";
+
+  const where: Record<string, unknown> = {};
+
+  if (q) {
+    where.OR = [
+      { title: { contains: q } },
+      { authors: { contains: q } },
+    ];
+  }
+
+  if (status) {
+    where.poolStatus = status;
+  }
+
+  if (tag) {
+    where.tags = { contains: tag };
+  }
+
+  const papers = await prisma.paper.findMany({
+    where,
+    include: { addedBy: true },
+    orderBy: { createdAt: "desc" },
+  });
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h1 className="font-cal text-2xl text-charcoal">论文池</h1>
+        <Button render={<Link href="/papers/new" />}>
+          <Plus className="size-4" data-icon="inline-start" />
+          添加论文
+        </Button>
+      </div>
+
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <form className="relative flex-1" action="/papers" method="get">
+          <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-mid-gray" />
+          <Input
+            name="q"
+            placeholder="搜索论文标题或作者..."
+            defaultValue={q}
+            className="h-9 pl-8"
+          />
+          {status && <input type="hidden" name="status" value={status} />}
+          {tag && <input type="hidden" name="tag" value={tag} />}
+        </form>
+
+        <div className="flex gap-1.5">
+          {STATUS_FILTERS.map((f) => (
+            <Button
+              key={f.value}
+              variant={status === f.value ? "default" : "outline"}
+              size="sm"
+              render={
+                <Link
+                  href={`/papers?${new URLSearchParams({
+                    ...(q ? { q } : {}),
+                    ...(f.value ? { status: f.value } : {}),
+                    ...(tag ? { tag } : {}),
+                  }).toString()}`}
+                />
+              }
+            >
+              {f.label}
+            </Button>
+          ))}
+        </div>
+      </div>
+
+      {papers.length === 0 ? (
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border-gray py-16">
+          <p className="text-mid-gray">暂无论文</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {papers.map((paper: typeof papers[number]) => {
+            let tags: string[] = [];
+            try {
+              tags = JSON.parse(paper.tags);
+            } catch {
+              /* ignore */
+            }
+            return (
+              <PaperCard
+                key={paper.id}
+                id={paper.id}
+                title={paper.title}
+                authors={paper.authors}
+                venue={paper.venue}
+                year={paper.year}
+                tags={tags}
+                poolStatus={paper.poolStatus}
+                addedByName={paper.addedBy.name}
+              />
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
