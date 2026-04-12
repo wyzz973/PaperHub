@@ -1,0 +1,32 @@
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./data:/data
+    env_file:
+      - .env
+    environment:
+      - DATABASE_URL=file:/data/db/paper-presentation.db
+    restart: unless-stopped
+    depends_on: []
+
+  cron:
+    build: .
+    command: ["tsx", "cron/index.ts"]
+    volumes:
+      - ./data:/data
+    env_file:
+      - .env
+    environment:
+      - DATABASE_URL=file:/data/db/paper-presentation.db
+    restart: unless-stopped
+
+  grobid:
+    image: lfoppiano/grobid:0.8.1
+    ports:
+      - "8070:8070"
+    restart: unless-stopped
+    profiles:
+      - full

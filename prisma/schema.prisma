@@ -1,8 +1,6 @@
 // This is your Prisma schema file,
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -10,4 +8,86 @@ generator client {
 
 datasource db {
   provider = "sqlite"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      String   @default("MEMBER")
+  status    String   @default("ACTIVE")
+  joinedAt  DateTime @default(now())
+  avatarUrl String?
+  createdAt DateTime @default(now())
+
+  papers        Paper[]
+  presentations Presentation[]
+  rotationOrder RotationOrder?
+}
+
+model Paper {
+  id         String   @id @default(cuid())
+  title      String
+  authors    String   @default("")
+  doi        String?
+  arxivId    String?
+  venue      String?
+  year       Int?
+  abstract   String?
+  tags       String   @default("[]")
+  poolStatus String   @default("PENDING")
+  pdfPath    String?
+  addedById  String
+  createdAt  DateTime @default(now())
+
+  addedBy       User           @relation(fields: [addedById], references: [id])
+  presentations Presentation[]
+}
+
+model Session {
+  id         String   @id @default(cuid())
+  date       DateTime
+  weekNumber Int
+  status     String   @default("SCHEDULED")
+  createdAt  DateTime @default(now())
+
+  presentations Presentation[]
+}
+
+model Presentation {
+  id          String   @id @default(cuid())
+  sessionId   String
+  paperId     String?
+  presenterId String
+  pptPath     String?
+  note        String?
+  order       Int
+  createdAt   DateTime @default(now())
+
+  session   Session @relation(fields: [sessionId], references: [id])
+  paper     Paper?  @relation(fields: [paperId], references: [id])
+  presenter User    @relation(fields: [presenterId], references: [id])
+}
+
+model RotationOrder {
+  id       String  @id @default(cuid())
+  userId   String  @unique
+  order    Int
+  isActive Boolean @default(true)
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model ShareToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model SystemConfig {
+  id    String @id @default(cuid())
+  key   String @unique
+  value String
 }
