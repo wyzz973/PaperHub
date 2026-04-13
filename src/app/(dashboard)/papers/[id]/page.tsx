@@ -62,10 +62,13 @@ export default async function PaperDetailPage({
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <Button variant="ghost" size="sm" render={<Link href="/papers" />}>
-        <ArrowLeft className="size-4" data-icon="inline-start" />
+      <Link
+        href="/papers"
+        className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-mid-gray hover:text-charcoal hover:bg-light-gray transition-colors"
+      >
+        <ArrowLeft className="size-4" />
         返回论文池
-      </Button>
+      </Link>
 
       <div className="rounded-xl bg-card p-6 shadow-card">
         <div className="mb-4 flex items-start justify-between gap-3">
