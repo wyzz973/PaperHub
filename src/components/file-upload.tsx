@@ -64,14 +64,14 @@ export function FileUpload({
   }
 
   return (
-    <label
+    <div
       onDragOver={(e) => {
         e.preventDefault();
         setDragOver(true);
       }}
       onDragLeave={() => setDragOver(false)}
       onDrop={handleDrop}
-      className={`flex cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-dashed p-6 transition-colors ${
+      className={`relative flex cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-dashed p-6 transition-colors ${
         dragOver
           ? "border-link-blue bg-link-blue/5"
           : "border-border-gray hover:border-mid-gray"
@@ -86,8 +86,8 @@ export function FileUpload({
         type="file"
         accept={accept ? `${accept},.pdf` : undefined}
         onChange={handleChange}
-        className="sr-only"
+        className="absolute inset-0 cursor-pointer opacity-0"
       />
-    </label>
+    </div>
   );
 }
