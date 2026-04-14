@@ -35,6 +35,7 @@ model Paper {
   venue      String?
   year       Int?
   abstract   String?
+  note       String?
   tags       String   @default("[]")
   poolStatus String   @default("PENDING")
   pdfPath    String?
