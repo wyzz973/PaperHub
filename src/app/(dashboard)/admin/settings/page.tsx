@@ -185,7 +185,8 @@ export default async function AdminSettingsPage() {
                   id="semesterStart"
                   name="semesterStart"
                   type="date"
-                  defaultValue={autoGen.get("semester_start") ?? ""}
+                  key={`start-${autoGen.get("semester_start") ?? ""}`}
+                  defaultValue={autoGen.get("semester_start") || undefined}
                 />
               </div>
 
@@ -195,7 +196,8 @@ export default async function AdminSettingsPage() {
                   id="semesterEnd"
                   name="semesterEnd"
                   type="date"
-                  defaultValue={autoGen.get("semester_end") ?? ""}
+                  key={`end-${autoGen.get("semester_end") ?? ""}`}
+                  defaultValue={autoGen.get("semester_end") || undefined}
                 />
               </div>
             </div>
