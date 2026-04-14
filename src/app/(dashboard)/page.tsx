@@ -8,6 +8,8 @@ import {
   User,
   BookOpen,
 } from "lucide-react";
+import { generateFortune } from "@/lib/fortune";
+import { FortuneCard } from "@/components/fortune-card";
 
 export default async function DashboardPage() {
   const user = await requireAuth();
@@ -86,6 +88,9 @@ export default async function DashboardPage() {
           </div>
         ))}
       </div>
+
+      {/* 今日运势 */}
+      <FortuneCard fortune={generateFortune(user.id)} />
 
       {/* 下次组会 */}
       <div className="rounded-xl bg-white p-6 shadow-card">
