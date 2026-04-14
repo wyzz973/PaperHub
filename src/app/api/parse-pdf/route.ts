@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/session";
 import { parsePdfMetadata, parseDoiOrArxiv } from "@/lib/paper-metadata";

@@ -19,6 +19,7 @@ async function searchOpenAlex(title: string): Promise<PaperSearchResult | null> 
     const url = `https://api.openalex.org/works?search=${encodeURIComponent(title)}&per_page=1&mailto=paper-system@example.com`;
     const res = await fetch(url, {
       signal: AbortSignal.timeout(TIMEOUT_MS),
+      cache: "no-store",
       headers: { Accept: "application/json" },
     });
     if (!res.ok) return null;
@@ -52,6 +53,7 @@ async function searchCrossRef(title: string): Promise<PaperSearchResult | null> 
     const url = `https://api.crossref.org/works?query.title=${encodeURIComponent(title)}&rows=1&mailto=paper-system@example.com`;
     const res = await fetch(url, {
       signal: AbortSignal.timeout(TIMEOUT_MS),
+      cache: "no-store",
       headers: { Accept: "application/json" },
     });
     if (!res.ok) return null;
