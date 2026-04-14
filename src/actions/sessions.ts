@@ -133,6 +133,46 @@ export async function completeSession(sessionId: string) {
   return { success: true };
 }
 
+export async function updateSessionDate(sessionId: string, newDate: string) {
+  await requireAdmin();
+  const date = new Date(newDate);
+  const weekNumber = getWeekNumber(date);
+
+  await prisma.session.update({
+    where: { id: sessionId },
+    data: { date, weekNumber },
+  });
+
+  revalidatePath("/sessions");
+  return { success: true };
+}
+
+export async function deleteSession(sessionId: string) {
+  await requireAdmin();
+
+  const presentations = await prisma.presentation.findMany({
+    where: { sessionId, paperId: { not: null } },
+    select: { paperId: true },
+  });
+  const paperIds = presentations
+    .map((p) => p.paperId)
+    .filter((id): id is string => id !== null);
+
+  if (paperIds.length > 0) {
+    await prisma.paper.updateMany({
+      where: { id: { in: paperIds }, poolStatus: "PRESENTING" },
+      data: { poolStatus: "PENDING" },
+    });
+  }
+
+  await prisma.presentation.deleteMany({ where: { sessionId } });
+  await prisma.session.delete({ where: { id: sessionId } });
+
+  revalidatePath("/sessions");
+  revalidatePath("/");
+  return { success: true };
+}
+
 export async function uploadPpt(presentationId: string, pptPath: string) {
   await requireAuth();
 
