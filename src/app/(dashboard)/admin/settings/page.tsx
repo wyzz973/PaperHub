@@ -203,7 +203,7 @@ export default async function AdminSettingsPage() {
             <div className="flex gap-3">
               <Button type="submit">保存设置</Button>
               <Button
-                type="button"
+                type="submit"
                 variant="outline"
                 formAction={async () => {
                   "use server";
