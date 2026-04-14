@@ -147,24 +147,39 @@ export default async function SessionsPage({
           })}
         </div>
 
-        {/* Member filter as form-driven select */}
-        <form action="/sessions" method="get">
-          {q && <input type="hidden" name="q" value={q} />}
-          {status && <input type="hidden" name="status" value={status} />}
-          <select
-            name="member"
-            defaultValue={member}
-            className="rounded-md border border-border-gray bg-white px-3 py-1.5 text-xs text-mid-gray"
-            onChange={(e) => (e.target.form as HTMLFormElement)?.submit()}
+        {/* Member filter as Links */}
+        <div className="flex gap-1.5">
+          <Link
+            href={`/sessions?${new URLSearchParams({
+              ...(q ? { q } : {}),
+              ...(status ? { status } : {}),
+            }).toString()}`}
+            className={`inline-flex items-center rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+              !member
+                ? "bg-charcoal text-white"
+                : "border border-border-gray bg-white text-charcoal hover:bg-light-gray"
+            }`}
           >
-            <option value="">所有成员</option>
-            {allMembers.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.name}
-              </option>
-            ))}
-          </select>
-        </form>
+            所有成员
+          </Link>
+          {allMembers.map((m) => (
+            <Link
+              key={m.id}
+              href={`/sessions?${new URLSearchParams({
+                ...(q ? { q } : {}),
+                ...(status ? { status } : {}),
+                member: m.id,
+              }).toString()}`}
+              className={`inline-flex items-center rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                member === m.id
+                  ? "bg-charcoal text-white"
+                  : "border border-border-gray bg-white text-charcoal hover:bg-light-gray"
+              }`}
+            >
+              {m.name}
+            </Link>
+          ))}
+        </div>
       </div>
 
       {/* Session cards */}
