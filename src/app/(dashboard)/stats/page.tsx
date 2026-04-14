@@ -200,7 +200,7 @@ export default async function StatsPage({
                     >
                       <div
                         className={`w-full rounded-t ${
-                          isCurrent ? "bg-blue-600" : "bg-primary"
+                          isCurrent ? "bg-blue-500" : "bg-blue-200"
                         }`}
                         style={{
                           height: `${Math.max(heightPct, 4)}%`,
@@ -232,7 +232,16 @@ export default async function StatsPage({
             {memberPres.length === 0 ? (
               <p className="text-sm text-muted-foreground">暂无数据</p>
             ) : (
-              memberPres.map((m) => (
+              memberPres.map((m, i) => {
+                const colors = [
+                  "bg-gradient-to-r from-blue-400 to-blue-500",
+                  "bg-gradient-to-r from-violet-400 to-violet-500",
+                  "bg-gradient-to-r from-amber-400 to-amber-500",
+                  "bg-gradient-to-r from-emerald-400 to-emerald-500",
+                  "bg-gradient-to-r from-rose-400 to-rose-500",
+                  "bg-gradient-to-r from-cyan-400 to-cyan-500",
+                ];
+                return (
                 <div key={m.id} className="space-y-1">
                   <div className="flex justify-between text-sm">
                     <Link
@@ -245,14 +254,15 @@ export default async function StatsPage({
                   </div>
                   <div className="h-2 rounded-full bg-muted">
                     <div
-                      className="h-2 rounded-full bg-primary"
+                      className={`h-2 rounded-full ${colors[i % colors.length]} transition-all`}
                       style={{
                         width: `${(m.count / maxPresCount) * 100}%`,
                       }}
                     />
                   </div>
                 </div>
-              ))
+                );
+              })
             )}
           </CardContent>
         </Card>
@@ -266,7 +276,16 @@ export default async function StatsPage({
             {sortedVenues.length === 0 ? (
               <p className="text-sm text-muted-foreground">暂无数据</p>
             ) : (
-              sortedVenues.map(([venue, count]) => (
+              sortedVenues.map(([venue, count], i) => {
+                const colors = [
+                  "bg-gradient-to-r from-emerald-400 to-teal-500",
+                  "bg-gradient-to-r from-orange-400 to-orange-500",
+                  "bg-gradient-to-r from-sky-400 to-sky-500",
+                  "bg-gradient-to-r from-pink-400 to-pink-500",
+                  "bg-gradient-to-r from-indigo-400 to-indigo-500",
+                  "bg-gradient-to-r from-lime-400 to-lime-500",
+                ];
+                return (
                 <div key={venue} className="space-y-1">
                   <div className="flex justify-between text-sm">
                     {venue !== "未知" ? (
@@ -283,14 +302,15 @@ export default async function StatsPage({
                   </div>
                   <div className="h-2 rounded-full bg-muted">
                     <div
-                      className="h-2 rounded-full bg-primary"
+                      className={`h-2 rounded-full ${colors[i % colors.length]} transition-all`}
                       style={{
                         width: `${(count / maxVenueCount) * 100}%`,
                       }}
                     />
                   </div>
                 </div>
-              ))
+                );
+              })
             )}
           </CardContent>
         </Card>
