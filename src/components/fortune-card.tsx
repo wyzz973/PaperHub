@@ -9,82 +9,71 @@ export function FortuneCard({ fortune }: { fortune: Fortune }) {
 
   const hitokoto = fortune.hitokoto;
   const hasSource = !!(hitokoto?.from || hitokoto?.author);
+  const displayText = hitokoto?.text || fortune.tip;
 
   return (
     <div className="rounded-xl bg-white shadow-card overflow-hidden">
-      {/* Header - 运势 + 每日一言 */}
+      {/* 顶部：运势标题行 */}
       <button
         onClick={() => setRevealed((v) => !v)}
-        className="flex w-full items-center justify-between px-5 py-4 text-left hover:bg-light-gray/50 transition-colors"
+        className="w-full text-left"
       >
-        <div className="flex items-center gap-3">
-          <div className="rounded-lg bg-amber-50 p-2.5">
-            <Sparkles className="h-5 w-5 text-amber-500" />
-          </div>
-          <div>
-            <p className="text-sm text-mid-gray">今日论文运势</p>
-            <div className="flex items-center gap-2">
-              <span className={`font-cal text-xl ${fortune.luck.color}`}>
+        <div className="flex items-center justify-between px-5 pt-4 pb-2">
+          <div className="flex items-center gap-3">
+            <div className="rounded-lg bg-amber-50 p-2">
+              <Sparkles className="h-4 w-4 text-amber-500" />
+            </div>
+            <div className="flex items-center gap-2.5">
+              <span className="text-sm text-mid-gray">今日论文运势</span>
+              <span className={`font-cal text-lg leading-none ${fortune.luck.color}`}>
                 {fortune.luck.name}
               </span>
-              <span className="text-sm">
+              <span className="text-xs tracking-wide text-amber-400">
                 {"★".repeat(fortune.luck.stars)}
-                {"☆".repeat(5 - fortune.luck.stars)}
+                <span className="text-gray-200">{"★".repeat(5 - fortune.luck.stars)}</span>
               </span>
             </div>
           </div>
+          <svg
+            className={`h-4 w-4 shrink-0 text-mid-gray/50 transition-transform duration-300 ${revealed ? "rotate-180" : ""}`}
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2}
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
         </div>
 
-        {/* 每日一言 - Header 右侧 */}
-        {hitokoto ? (
-          <div className="hidden sm:flex flex-1 justify-end items-center gap-3 ml-6 mr-3 min-w-0">
-            <div className="relative min-w-0 max-w-lg rounded-lg border border-violet-100 bg-gradient-to-r from-violet-50/80 to-amber-50/50 px-4 py-2.5">
-              <span className="absolute -left-1.5 top-2 text-2xl leading-none text-violet-300 font-serif">&ldquo;</span>
-              <p className="text-sm text-charcoal/80 italic pl-3 pr-1 line-clamp-2">
-                {hitokoto.text}
-              </p>
-              {hasSource && (
-                <p className="mt-1 pl-3 text-[11px] text-mid-gray text-right">
-                  —— {hitokoto.author}
-                  {hitokoto.author && hitokoto.from ? " · " : ""}
-                  {hitokoto.from}
-                </p>
-              )}
-              <span className="absolute -right-1 bottom-1 text-2xl leading-none text-amber-300/60 font-serif">&rdquo;</span>
-            </div>
-          </div>
-        ) : (
-          <div className="hidden sm:block flex-1 ml-6 mr-3 text-right">
-            <p className="text-sm text-mid-gray italic truncate">{fortune.tip}</p>
-          </div>
-        )}
+        {/* 每日一言 - 横跨全宽的引用条 */}
+        <div className="mx-4 mb-4 mt-1 rounded-lg bg-gradient-to-br from-slate-50 via-stone-50 to-amber-50/30 border border-black/[0.04] px-5 py-3.5 relative overflow-hidden">
+          {/* 装饰性大引号 */}
+          <span
+            className="absolute -top-2 left-2 font-serif text-[56px] leading-none select-none pointer-events-none"
+            style={{ color: "rgba(217, 169, 99, 0.12)" }}
+          >
+            &ldquo;
+          </span>
 
-        <svg
-          className={`h-4 w-4 shrink-0 text-mid-gray transition-transform duration-300 ${revealed ? "rotate-180" : ""}`}
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          strokeWidth={2}
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-        </svg>
+          <p className="relative text-[13.5px] leading-relaxed text-charcoal/75 pl-1 line-clamp-2" style={{ fontStyle: "italic" }}>
+            {displayText}
+          </p>
+
+          {hitokoto && hasSource && (
+            <p className="relative mt-1.5 text-[11px] text-mid-gray/70 text-right pr-1">
+              —— {hitokoto.author}{hitokoto.author && hitokoto.from ? " · " : ""}<span className="text-mid-gray/50">{hitokoto.from}</span>
+            </p>
+          )}
+
+          {/* 右下装饰引号 */}
+          <span
+            className="absolute -bottom-4 right-2 font-serif text-[56px] leading-none select-none pointer-events-none"
+            style={{ color: "rgba(217, 169, 99, 0.08)" }}
+          >
+            &rdquo;
+          </span>
+        </div>
       </button>
-
-      {/* 移动端一言 (header 放不下时显示) */}
-      {hitokoto && (
-        <div className="sm:hidden border-t border-border-gray/50 px-5 py-3">
-          <div className="relative rounded-lg border border-violet-100 bg-gradient-to-r from-violet-50/80 to-amber-50/50 px-4 py-2.5">
-            <span className="absolute -left-1 top-1.5 text-xl text-violet-300 font-serif">&ldquo;</span>
-            <p className="text-sm text-charcoal/80 italic pl-2.5">{hitokoto.text}</p>
-            {hasSource && (
-              <p className="mt-1 pl-2.5 text-[11px] text-mid-gray text-right">
-                —— {hitokoto.author}{hitokoto.author && hitokoto.from ? " · " : ""}{hitokoto.from}
-              </p>
-            )}
-            <span className="absolute -right-0.5 bottom-0.5 text-xl text-amber-300/60 font-serif">&rdquo;</span>
-          </div>
-        </div>
-      )}
 
       {/* 详情 - 展开动画 */}
       <div
