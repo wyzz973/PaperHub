@@ -90,7 +90,7 @@ export default async function DashboardPage() {
       </div>
 
       {/* 今日运势 */}
-      <FortuneCard fortune={generateFortune(user.id)} />
+      <FortuneCard fortune={await generateFortune(user.id)} />
 
       {/* 下次组会 */}
       <div className="rounded-xl bg-white p-6 shadow-card">

@@ -105,6 +105,44 @@ const LUCK_LEVELS = [
 // 运势等级权重 (大吉20% 中吉30% 小吉25% 凶20% 大凶5%)
 const LUCK_WEIGHTS = [20, 50, 75, 95, 100];
 
+// ========== Hitokoto 一言 API ==========
+
+export interface Hitokoto {
+  text: string;
+  from: string;
+  author: string;
+}
+
+/** 缓存：同一小时内不重复请求 */
+let hitokotoCache: { data: Hitokoto; hour: number } | null = null;
+
+/** 从一言 API 获取每日名言 (服务端调用，带缓存) */
+export async function fetchHitokoto(): Promise<Hitokoto | null> {
+  const currentHour = new Date().getHours();
+  if (hitokotoCache && hitokotoCache.hour === currentHour) {
+    return hitokotoCache.data;
+  }
+
+  try {
+    // c=d 文学, c=i 诗词, c=k 哲学, c=l 抖机灵
+    const res = await fetch(
+      "https://v1.hitokoto.cn/?c=d&c=i&c=k&encode=json&min_length=5&max_length=50",
+      { next: { revalidate: 3600 } }, // Next.js 缓存1小时
+    );
+    if (!res.ok) return null;
+    const json = await res.json();
+    const data: Hitokoto = {
+      text: json.hitokoto ?? "",
+      from: json.from ?? "",
+      author: json.from_who ?? "",
+    };
+    hitokotoCache = { data, hour: currentHour };
+    return data;
+  } catch {
+    return null;
+  }
+}
+
 // ========== 生成逻辑 ==========
 
 export interface Fortune {
@@ -113,6 +151,7 @@ export interface Fortune {
   badList: { name: string; reason: string }[];
   tip: string;
   drink: string;
+  hitokoto: Hitokoto | null;
 }
 
 const DRINKS = [
@@ -120,7 +159,7 @@ const DRINKS = [
   "柠檬水", "矿泉水", "热可可", "果汁", "豆浆", "酸奶",
 ];
 
-export function generateFortune(userId: string, date?: Date): Fortune {
+export async function generateFortune(userId: string, date?: Date): Promise<Fortune> {
   const d = date ?? new Date();
   const daySeed = dateToSeed(d) + hashStr(userId);
 
@@ -140,9 +179,12 @@ export function generateFortune(userId: string, date?: Date): Fortune {
   const goodList = picked.slice(0, numGood).map((a) => ({ name: a.name, reason: a.good }));
   const badList = picked.slice(numGood).map((a) => ({ name: a.name, reason: a.bad }));
 
-  // 建议
+  // 建议 (本地 fallback)
   const tipIdx = random(daySeed, 33) % TIPS.length;
   const drinkIdx = random(daySeed, 55) % DRINKS.length;
+
+  // 从一言 API 获取每日名言
+  const hitokoto = await fetchHitokoto();
 
   return {
     luck: LUCK_LEVELS[luckIdx],
@@ -150,6 +192,7 @@ export function generateFortune(userId: string, date?: Date): Fortune {
     badList,
     tip: TIPS[tipIdx],
     drink: DRINKS[drinkIdx],
+    hitokoto,
   };
 }
 

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { Fortune } from "@/lib/fortune";
-import { Sparkles, Coffee } from "lucide-react";
+import { Sparkles, Coffee, Quote } from "lucide-react";
 
 export function FortuneCard({ fortune }: { fortune: Fortune }) {
   const [revealed, setRevealed] = useState(false);
@@ -86,12 +86,26 @@ export function FortuneCard({ fortune }: { fortune: Fortune }) {
               </div>
             </div>
 
-            {/* 建议和饮品 */}
-            <div className="flex flex-col gap-2 rounded-lg bg-light-gray px-4 py-3 text-sm">
-              <div className="flex items-start gap-2">
-                <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
-                <span className="text-charcoal">{fortune.tip}</span>
-              </div>
+            {/* 每日一言 + 建议 */}
+            <div className="flex flex-col gap-2.5 rounded-lg bg-light-gray px-4 py-3 text-sm">
+              {fortune.hitokoto ? (
+                <div className="flex items-start gap-2">
+                  <Quote className="mt-0.5 h-3.5 w-3.5 shrink-0 text-violet-500" />
+                  <div>
+                    <span className="text-charcoal italic">{fortune.hitokoto.text}</span>
+                    {(fortune.hitokoto.from || fortune.hitokoto.author) && (
+                      <span className="ml-1.5 text-xs text-mid-gray">
+                        —— {fortune.hitokoto.author}{fortune.hitokoto.author && fortune.hitokoto.from ? "·" : ""}{fortune.hitokoto.from}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <div className="flex items-start gap-2">
+                  <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
+                  <span className="text-charcoal">{fortune.tip}</span>
+                </div>
+              )}
               <div className="flex items-center gap-2">
                 <Coffee className="h-3.5 w-3.5 shrink-0 text-amber-700" />
                 <span className="text-charcoal">
