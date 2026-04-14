@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { requireAuth, requireAdmin } from "@/lib/auth";
 import { checkDuplicate } from "@/lib/dedup";
 import { revalidatePath } from "next/cache";
+import { checkAchievements } from "@/lib/achievements";
 
 export async function addPaper(data: {
   title: string;
@@ -52,7 +53,18 @@ export async function addPaper(data: {
 
   revalidatePath("/papers");
   revalidatePath("/");
-  return { success: true, paper };
+
+  // 检测成就 (异步，不阻塞返回)
+  const newAchievements = await checkAchievements({
+    userId: user.id,
+    event: "paper_added",
+  });
+
+  return {
+    success: true,
+    paper,
+    newAchievements: newAchievements.map((a) => ({ name: a.name, icon: a.icon })),
+  };
 }
 
 export async function updatePaperStatus(paperId: string, status: string) {

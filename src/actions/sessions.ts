@@ -5,6 +5,7 @@ import { requireAuth, requireAdmin } from "@/lib/auth";
 import { getNextPresenter } from "@/lib/rotation";
 import { getWeekNumber } from "@/lib/utils";
 import { revalidatePath } from "next/cache";
+import { checkAchievements } from "@/lib/achievements";
 
 export async function createSession(date: string) {
   await requireAdmin();
@@ -130,6 +131,17 @@ export async function completeSession(sessionId: string) {
   revalidatePath("/sessions");
   revalidatePath("/papers");
   revalidatePath("/");
+
+  // 为每位汇报者检测成就
+  const presentations = await prisma.presentation.findMany({
+    where: { sessionId },
+    select: { presenterId: true },
+  });
+  const presenterIds = [...new Set(presentations.map((p) => p.presenterId))];
+  for (const pid of presenterIds) {
+    await checkAchievements({ userId: pid, event: "presentation_completed" });
+  }
+
   return { success: true };
 }
 
@@ -174,7 +186,7 @@ export async function deleteSession(sessionId: string) {
 }
 
 export async function uploadPpt(presentationId: string, pptPath: string) {
-  await requireAuth();
+  const user = await requireAuth();
 
   await prisma.presentation.update({
     where: { id: presentationId },
@@ -182,5 +194,14 @@ export async function uploadPpt(presentationId: string, pptPath: string) {
   });
 
   revalidatePath("/sessions");
-  return { success: true };
+
+  const newAchievements = await checkAchievements({
+    userId: user.id,
+    event: "ppt_uploaded",
+  });
+
+  return {
+    success: true,
+    newAchievements: newAchievements.map((a) => ({ name: a.name, icon: a.icon })),
+  };
 }

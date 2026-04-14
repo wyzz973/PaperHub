@@ -6,6 +6,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { MemberEditButton } from "@/components/member-edit-dialog";
 import { UserAvatar } from "@/components/user-avatar";
+import { getUserAchievements } from "@/lib/achievements";
+import { AchievementBadges } from "@/components/achievement-badges";
 
 export default async function MemberProfilePage({
   params,
@@ -30,6 +32,8 @@ export default async function MemberProfilePage({
   });
 
   if (!member) notFound();
+
+  const achievements = await getUserAchievements(member.id);
 
   // 统计研究方向分布
   const tagCounts: Record<string, number> = {};
@@ -118,6 +122,21 @@ export default async function MemberProfilePage({
           </CardContent>
         </Card>
       </div>
+
+      {/* 成就墙 */}
+      <Card>
+        <CardHeader>
+          <CardTitle>成就墙</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <AchievementBadges
+            achievements={achievements.map((a) => ({
+              ...a,
+              unlockedAt: a.unlockedAt?.toISOString() ?? null,
+            }))}
+          />
+        </CardContent>
+      </Card>
 
       {/* 研究方向分布 */}
       {sortedTags.length > 0 && (
