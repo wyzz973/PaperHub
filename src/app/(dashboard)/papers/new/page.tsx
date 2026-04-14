@@ -24,7 +24,7 @@ export default function NewPaperPage() {
   const [year, setYear] = useState("");
   const [venue, setVenue] = useState("");
   const [doi, setDoi] = useState("");
-  const [abstract, setAbstract] = useState("");
+  const [note, setNote] = useState("");
   const [tags, setTags] = useState<string[]>([]);
 
   // PDF upload state
@@ -72,7 +72,6 @@ export default function NewPaperPage() {
         if (m.year) setYear(String(m.year));
         if (m.venue) setVenue(m.venue);
         if (m.doi) setDoi(m.doi);
-        if (m.abstract) setAbstract(m.abstract);
       }
     } catch (err) {
       console.error("PDF upload/parse failed:", err);
@@ -98,7 +97,6 @@ export default function NewPaperPage() {
         if (m.year) setYear(String(m.year));
         if (m.venue) setVenue(m.venue);
         if (m.doi) setDoi(m.doi);
-        if (m.abstract) setAbstract(m.abstract);
       } else if (data.error) {
         console.warn("Lookup returned error:", data.error);
       }
@@ -120,7 +118,7 @@ export default function NewPaperPage() {
         year: year ? parseInt(year, 10) : undefined,
         venue: venue.trim() || undefined,
         doi: doi.trim() || undefined,
-        abstract: abstract.trim() || undefined,
+        note: note.trim() || undefined,
         tags,
         pdfPath: pdfPath || undefined,
         forceAdd: force,
@@ -244,13 +242,13 @@ export default function NewPaperPage() {
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="abstract">摘要</Label>
+          <Label htmlFor="note">备注</Label>
           <Textarea
-            id="abstract"
-            value={abstract}
-            onChange={(e) => setAbstract(e.target.value)}
-            placeholder="论文摘要"
-            rows={4}
+            id="note"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            placeholder="导师推荐、和课题相关、重点关注方法部分..."
+            rows={3}
           />
         </div>
 

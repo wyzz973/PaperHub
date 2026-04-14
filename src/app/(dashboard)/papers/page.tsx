@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Plus, Search } from "lucide-react";
+import { ArrowLeft, Plus, Search } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireAuth } from "@/lib/auth";
 import { Input } from "@/components/ui/input";
@@ -16,13 +16,14 @@ const STATUS_FILTERS = [
 export default async function PapersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; status?: string; tag?: string }>;
+  searchParams: Promise<{ q?: string; status?: string; tag?: string; venue?: string }>;
 }) {
   await requireAuth();
   const params = await searchParams;
   const q = params.q ?? "";
   const status = params.status ?? "";
   const tag = params.tag ?? "";
+  const venue = params.venue ?? "";
 
   const where: Record<string, unknown> = {};
 
@@ -41,6 +42,10 @@ export default async function PapersPage({
     where.tags = { contains: tag };
   }
 
+  if (venue) {
+    where.venue = venue;
+  }
+
   const papers = await prisma.paper.findMany({
     where,
     include: { addedBy: true },
@@ -50,7 +55,16 @@ export default async function PapersPage({
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="font-cal text-2xl text-charcoal">论文池</h1>
+        <div className="flex items-center gap-4">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-sm text-mid-gray hover:text-charcoal hover:bg-light-gray transition-colors"
+          >
+            <ArrowLeft className="size-3.5" />
+            仪表盘
+          </Link>
+          <h1 className="font-cal text-2xl text-charcoal">论文池</h1>
+        </div>
         <Link
           href="/papers/new"
           className="inline-flex items-center gap-2 rounded-md bg-charcoal px-4 py-2 text-sm font-medium text-white hover:opacity-70 transition-opacity"
