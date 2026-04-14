@@ -206,7 +206,7 @@ export default async function SessionsPage({
                       className="hover:underline"
                     >
                       <CardTitle className="font-cal text-lg">
-                        第{session.weekNumber}周组会
+                        {session.date.toLocaleDateString("zh-CN", { month: "long", day: "numeric" })}组会
                       </CardTitle>
                     </Link>
                     <div className="flex items-center gap-2">
@@ -222,6 +222,7 @@ export default async function SessionsPage({
                   </div>
                   <CardDescription className="flex items-center gap-1.5">
                     <CalendarDays className="size-3.5" />
+                    第{session.weekNumber}周 ·{" "}
                     {session.date.toLocaleDateString("zh-CN", {
                       year: "numeric",
                       month: "long",

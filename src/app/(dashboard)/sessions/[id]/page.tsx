@@ -146,10 +146,11 @@ export default async function SessionDetailPage({
             返回组会列表
           </Link>
           <h1 className="font-cal text-2xl font-bold">
-            第{session.weekNumber}周组会
+            {session.date.toLocaleDateString("zh-CN", { month: "long", day: "numeric" })}组会
           </h1>
           <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
             <CalendarDays className="size-3.5" />
+            第{session.weekNumber}周 ·{" "}
             {session.date.toLocaleDateString("zh-CN", {
               year: "numeric",
               month: "long",

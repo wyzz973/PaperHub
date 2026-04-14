@@ -45,12 +45,13 @@ export function SessionCard({
         <CardHeader>
           <div className="flex items-center justify-between">
             <CardTitle className="font-cal text-lg">
-              第{weekNumber}周组会
+              {date.toLocaleDateString("zh-CN", { month: "long", day: "numeric" })}组会
             </CardTitle>
             <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
           </div>
           <CardDescription className="flex items-center gap-1.5">
             <CalendarDays className="size-3.5" />
+            第{weekNumber}周 ·{" "}
             {date.toLocaleDateString("zh-CN", {
               year: "numeric",
               month: "long",
