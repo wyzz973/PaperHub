@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { MemberEditButton } from "@/components/member-edit-dialog";
+import { UserAvatar } from "@/components/user-avatar";
 
 export default async function MemberProfilePage({
   params,
@@ -52,12 +53,24 @@ export default async function MemberProfilePage({
       {/* 成员信息头部 */}
       <div>
         <div className="flex items-center justify-between">
-          <h1 className="font-cal text-3xl font-bold">{member.name}</h1>
+          <div className="flex items-center gap-4">
+            <UserAvatar name={member.name} avatarUrl={member.avatarUrl} size="lg" />
+            <div>
+              <h1 className="font-cal text-3xl font-bold">
+                {member.name}
+                {member.nickname && (
+                  <span className="ml-2 text-xl font-normal text-muted-foreground">({member.nickname})</span>
+                )}
+              </h1>
+              <p className="mt-0.5 text-muted-foreground">{member.email}</p>
+            </div>
+          </div>
           {(currentUser.role === "ADMIN" || currentUser.id === member.id) && (
             <MemberEditButton
               member={{
                 id: member.id,
                 name: member.name,
+                nickname: member.nickname,
                 email: member.email,
                 role: member.role,
               }}
@@ -65,7 +78,6 @@ export default async function MemberProfilePage({
             />
           )}
         </div>
-        <p className="mt-1 text-muted-foreground">{member.email}</p>
         <div className="mt-2 flex items-center gap-2">
           <Badge variant={member.role === "ADMIN" ? "default" : "secondary"}>
             {member.role === "ADMIN" ? "管理员" : "成员"}

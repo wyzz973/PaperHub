@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { MemberEditButton } from "@/components/member-edit-dialog";
+import { UserAvatar } from "@/components/user-avatar";
 
 export default async function AdminMembersPage() {
   await requireAdmin();
@@ -91,9 +92,15 @@ export default async function AdminMembersPage() {
                     <td className="py-3">
                       <Link
                         href={`/members/${member.id}`}
-                        className="text-blue-600 hover:underline"
+                        className="flex items-center gap-2 text-blue-600 hover:underline"
                       >
-                        {member.name}
+                        <UserAvatar name={member.name} avatarUrl={member.avatarUrl} size="sm" />
+                        <span>
+                          {member.name}
+                          {member.nickname && (
+                            <span className="ml-1 text-muted-foreground text-xs">({member.nickname})</span>
+                          )}
+                        </span>
                       </Link>
                     </td>
                     <td className="py-3 text-muted-foreground">
@@ -125,6 +132,7 @@ export default async function AdminMembersPage() {
                           member={{
                             id: member.id,
                             name: member.name,
+                            nickname: member.nickname,
                             email: member.email,
                             role: member.role,
                           }}

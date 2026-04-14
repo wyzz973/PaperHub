@@ -21,6 +21,7 @@ interface MemberEditDialogProps {
   member: {
     id: string;
     name: string;
+    nickname: string | null;
     email: string;
     role: string;
   };
@@ -31,6 +32,7 @@ export function MemberEditButton({ member, isAdmin }: MemberEditDialogProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState(member.name);
+  const [nickname, setNickname] = useState(member.nickname ?? "");
   const [email, setEmail] = useState(member.email);
   const [password, setPassword] = useState("");
   const [role, setRole] = useState(member.role);
@@ -43,6 +45,7 @@ export function MemberEditButton({ member, isAdmin }: MemberEditDialogProps) {
     try {
       const data: Record<string, string> = {};
       if (name.trim() !== member.name) data.name = name.trim();
+      if (nickname.trim() !== (member.nickname ?? "")) data.nickname = nickname.trim();
       if (email.trim() !== member.email) data.email = email.trim();
       if (password.trim()) data.password = password.trim();
       if (isAdmin && role !== member.role) data.role = role;
@@ -85,6 +88,14 @@ export function MemberEditButton({ member, isAdmin }: MemberEditDialogProps) {
             <div className="space-y-1.5">
               <Label>姓名</Label>
               <Input value={name} onChange={(e) => setName(e.target.value)} />
+            </div>
+            <div className="space-y-1.5">
+              <Label>昵称</Label>
+              <Input
+                value={nickname}
+                onChange={(e) => setNickname(e.target.value)}
+                placeholder="选填，用于显示"
+              />
             </div>
             <div className="space-y-1.5">
               <Label>邮箱</Label>

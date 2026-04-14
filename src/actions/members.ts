@@ -76,6 +76,7 @@ export async function updateMember(
   userId: string,
   data: {
     name?: string;
+    nickname?: string;
     email?: string;
     password?: string;
     role?: string;
@@ -95,6 +96,7 @@ export async function updateMember(
 
   const updateData: Record<string, unknown> = {};
   if (data.name?.trim()) updateData.name = data.name.trim();
+  if (data.nickname !== undefined) updateData.nickname = data.nickname.trim() || null;
   if (data.email?.trim()) {
     // Check email uniqueness
     const existing = await prisma.user.findUnique({ where: { email: data.email.trim() } });
