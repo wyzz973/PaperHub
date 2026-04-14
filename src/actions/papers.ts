@@ -12,7 +12,7 @@ export async function addPaper(data: {
   arxivId?: string;
   venue?: string;
   year?: number;
-  abstract?: string;
+  note?: string;
   tags?: string[];
   pdfPath?: string;
   forceAdd?: boolean;
@@ -43,7 +43,7 @@ export async function addPaper(data: {
       arxivId: data.arxivId || null,
       venue: data.venue || null,
       year: data.year || null,
-      abstract: data.abstract || null,
+      note: data.note || null,
       tags: JSON.stringify(data.tags ?? []),
       pdfPath: data.pdfPath || null,
       addedById: user.id,
@@ -75,6 +75,55 @@ export async function updatePaperStatus(paperId: string, status: string) {
 export async function checkPaperDuplicate(title: string, doi?: string) {
   await requireAuth();
   return checkDuplicate(title, doi);
+}
+
+export async function updatePaper(
+  paperId: string,
+  data: {
+    title?: string;
+    authors?: string;
+    doi?: string;
+    venue?: string;
+    year?: number;
+    note?: string;
+    tags?: string[];
+  },
+) {
+  await requireAdmin();
+
+  const updateData: Record<string, unknown> = {};
+  if (data.title !== undefined) updateData.title = data.title;
+  if (data.authors !== undefined) updateData.authors = data.authors;
+  if (data.doi !== undefined) updateData.doi = data.doi || null;
+  if (data.venue !== undefined) updateData.venue = data.venue || null;
+  if (data.year !== undefined) updateData.year = data.year || null;
+  if (data.note !== undefined) updateData.note = data.note || null;
+  if (data.tags !== undefined) updateData.tags = JSON.stringify(data.tags);
+
+  const paper = await prisma.paper.update({
+    where: { id: paperId },
+    data: updateData,
+  });
+
+  revalidatePath(`/papers/${paperId}`);
+  revalidatePath("/papers");
+  return { success: true, paper };
+}
+
+export async function deletePaper(paperId: string) {
+  await requireAdmin();
+
+  await prisma.presentation.deleteMany({
+    where: { paperId },
+  });
+
+  await prisma.paper.delete({
+    where: { id: paperId },
+  });
+
+  revalidatePath("/papers");
+  revalidatePath("/");
+  return { success: true };
 }
 
 export async function updatePaperNote(presentationId: string, note: string) {
