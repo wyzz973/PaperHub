@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { Suspense } from "react";
+import { getSeasonalTheme } from "@/lib/seasonal";
+import { SeasonalOverlay } from "@/components/seasonal-overlay";
 import "./globals.css";
 
 const inter = localFont({
@@ -34,7 +37,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="zh-CN" className={`${inter.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <Suspense>
+          <SeasonalOverlay theme={getSeasonalTheme()} />
+        </Suspense>
+        {children}
+      </body>
     </html>
   );
 }
