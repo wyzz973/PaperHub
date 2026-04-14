@@ -1,10 +1,17 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Star, Calendar, User } from "lucide-react";
+import {
+  ArrowLeft,
+  Calendar,
+  User,
+  ExternalLink,
+  Download,
+} from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireAuth } from "@/lib/auth";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import { PaperAdminActions } from "@/components/paper-edit-dialog";
 
 const STATUS_MAP: Record<
   string,
@@ -49,16 +56,6 @@ export default async function PaperDetailPage({
 
   const status = STATUS_MAP[paper.poolStatus] ?? STATUS_MAP.PENDING;
   const isAdmin = user.role === "ADMIN";
-
-  async function markRecommended() {
-    "use server";
-    await prisma.paper.update({
-      where: { id },
-      data: { poolStatus: "RECOMMENDED" },
-    });
-    const { revalidatePath } = await import("next/cache");
-    revalidatePath(`/papers/${id}`);
-  }
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -110,12 +107,36 @@ export default async function PaperDetailPage({
           </div>
         )}
 
-        {paper.abstract && (
-          <div className="mb-4">
-            <h2 className="font-cal mb-1 text-sm text-charcoal">摘要</h2>
-            <p className="text-sm leading-relaxed text-mid-gray">
-              {paper.abstract}
-            </p>
+        {/* Note display */}
+        {paper.note && (
+          <div className="mb-4 rounded-lg bg-amber-50 border border-amber-200 p-3">
+            <span className="text-xs font-semibold text-amber-800">备注</span>
+            <p className="mt-1 text-sm text-amber-900">{paper.note}</p>
+          </div>
+        )}
+
+        {/* File operations */}
+        {paper.pdfPath && (
+          <div className="mb-4 rounded-lg bg-muted/50 p-4">
+            <p className="text-sm font-medium mb-3">文件</p>
+            <div className="flex gap-2">
+              <a
+                href={`/api/files/${paper.pdfPath}?action=view`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={buttonVariants({ variant: "outline", size: "sm" })}
+              >
+                <ExternalLink className="size-3.5" />
+                在线查看 PDF
+              </a>
+              <a
+                href={`/api/files/${paper.pdfPath}?action=download`}
+                className={buttonVariants({ variant: "outline", size: "sm" })}
+              >
+                <Download className="size-3.5" />
+                下载 PDF
+              </a>
+            </div>
           </div>
         )}
 
@@ -128,45 +149,66 @@ export default async function PaperDetailPage({
         </div>
       </div>
 
-      {isAdmin && paper.poolStatus === "PENDING" && (
-        <div className="rounded-xl bg-card p-4 shadow-card">
-          <h2 className="font-cal mb-3 text-sm text-charcoal">管理员操作</h2>
-          <form action={markRecommended}>
-            <Button variant="outline" size="sm">
-              <Star className="size-4" data-icon="inline-start" />
-              标记为推荐
-            </Button>
-          </form>
-        </div>
+      {/* Admin actions */}
+      {isAdmin && (
+        <PaperAdminActions
+          paper={{
+            id: paper.id,
+            title: paper.title,
+            authors: paper.authors,
+            doi: paper.doi,
+            venue: paper.venue,
+            year: paper.year,
+            note: paper.note,
+            tags,
+            poolStatus: paper.poolStatus,
+          }}
+          showRecommend={paper.poolStatus === "PENDING"}
+        />
       )}
 
+      {/* Presentation records */}
       <div className="rounded-xl bg-card p-4 shadow-card">
         <h2 className="font-cal mb-3 text-sm text-charcoal">汇报记录</h2>
         {paper.presentations.length === 0 ? (
           <p className="text-sm text-mid-gray">暂无汇报记录</p>
         ) : (
           <div className="space-y-3">
-            {paper.presentations.map((pres: typeof paper.presentations[number]) => (
-              <div
-                key={pres.id}
-                className="flex items-center justify-between rounded-lg border border-border-gray p-3"
-              >
-                <div>
-                  <p className="text-sm font-medium text-charcoal">
-                    {pres.presenter.name}
-                  </p>
-                  <p className="text-xs text-mid-gray">
-                    {pres.session.date.toLocaleDateString("zh-CN")} ·
-                    第 {pres.session.weekNumber} 周
-                  </p>
+            {paper.presentations.map(
+              (pres: (typeof paper.presentations)[number]) => (
+                <div
+                  key={pres.id}
+                  className="flex items-center justify-between rounded-lg border border-border-gray p-3"
+                >
+                  <div>
+                    <p className="text-sm font-medium text-charcoal">
+                      {pres.presenter.name}
+                    </p>
+                    <p className="text-xs text-mid-gray">
+                      {pres.session.date.toLocaleDateString("zh-CN")} · 第{" "}
+                      {pres.session.weekNumber} 周
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {pres.pptPath && (
+                      <a
+                        href={`/api/files/${pres.pptPath}?action=download`}
+                        className={buttonVariants({ variant: "ghost", size: "sm" })}
+                      >
+                        <Download className="size-3.5" />
+                        PPT
+                      </a>
+                    )}
+                    <Link
+                      href={`/sessions/${pres.sessionId}`}
+                      className={buttonVariants({ variant: "ghost", size: "sm" })}
+                    >
+                      查看组会 →
+                    </Link>
+                  </div>
                 </div>
-                {pres.note && (
-                  <p className="text-xs text-mid-gray max-w-xs truncate">
-                    {pres.note}
-                  </p>
-                )}
-              </div>
-            ))}
+              ),
+            )}
           </div>
         )}
       </div>
