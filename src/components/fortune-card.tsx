@@ -2,19 +2,22 @@
 
 import { useState } from "react";
 import type { Fortune } from "@/lib/fortune";
-import { Sparkles, Coffee, Quote } from "lucide-react";
+import { Sparkles, Coffee } from "lucide-react";
 
 export function FortuneCard({ fortune }: { fortune: Fortune }) {
   const [revealed, setRevealed] = useState(false);
 
+  const hitokoto = fortune.hitokoto;
+  const hasSource = !!(hitokoto?.from || hitokoto?.author);
+
   return (
     <div className="rounded-xl bg-white shadow-card overflow-hidden">
-      {/* Header - 始终可见 */}
+      {/* Header - 运势 + 每日一言 */}
       <button
         onClick={() => setRevealed((v) => !v)}
         className="flex w-full items-center justify-between px-5 py-4 text-left hover:bg-light-gray/50 transition-colors"
       >
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           <div className="rounded-lg bg-amber-50 p-2.5">
             <Sparkles className="h-5 w-5 text-amber-500" />
           </div>
@@ -31,8 +34,33 @@ export function FortuneCard({ fortune }: { fortune: Fortune }) {
             </div>
           </div>
         </div>
+
+        {/* 每日一言 - Header 右侧 */}
+        {hitokoto ? (
+          <div className="hidden sm:flex flex-1 justify-end items-center gap-3 ml-6 mr-3 min-w-0">
+            <div className="relative min-w-0 max-w-lg rounded-lg border border-violet-100 bg-gradient-to-r from-violet-50/80 to-amber-50/50 px-4 py-2.5">
+              <span className="absolute -left-1.5 top-2 text-2xl leading-none text-violet-300 font-serif">&ldquo;</span>
+              <p className="text-sm text-charcoal/80 italic pl-3 pr-1 line-clamp-2">
+                {hitokoto.text}
+              </p>
+              {hasSource && (
+                <p className="mt-1 pl-3 text-[11px] text-mid-gray text-right">
+                  —— {hitokoto.author}
+                  {hitokoto.author && hitokoto.from ? " · " : ""}
+                  {hitokoto.from}
+                </p>
+              )}
+              <span className="absolute -right-1 bottom-1 text-2xl leading-none text-amber-300/60 font-serif">&rdquo;</span>
+            </div>
+          </div>
+        ) : (
+          <div className="hidden sm:block flex-1 ml-6 mr-3 text-right">
+            <p className="text-sm text-mid-gray italic truncate">{fortune.tip}</p>
+          </div>
+        )}
+
         <svg
-          className={`h-4 w-4 text-mid-gray transition-transform duration-300 ${revealed ? "rotate-180" : ""}`}
+          className={`h-4 w-4 shrink-0 text-mid-gray transition-transform duration-300 ${revealed ? "rotate-180" : ""}`}
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -41,6 +69,22 @@ export function FortuneCard({ fortune }: { fortune: Fortune }) {
           <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
         </svg>
       </button>
+
+      {/* 移动端一言 (header 放不下时显示) */}
+      {hitokoto && (
+        <div className="sm:hidden border-t border-border-gray/50 px-5 py-3">
+          <div className="relative rounded-lg border border-violet-100 bg-gradient-to-r from-violet-50/80 to-amber-50/50 px-4 py-2.5">
+            <span className="absolute -left-1 top-1.5 text-xl text-violet-300 font-serif">&ldquo;</span>
+            <p className="text-sm text-charcoal/80 italic pl-2.5">{hitokoto.text}</p>
+            {hasSource && (
+              <p className="mt-1 pl-2.5 text-[11px] text-mid-gray text-right">
+                —— {hitokoto.author}{hitokoto.author && hitokoto.from ? " · " : ""}{hitokoto.from}
+              </p>
+            )}
+            <span className="absolute -right-0.5 bottom-0.5 text-xl text-amber-300/60 font-serif">&rdquo;</span>
+          </div>
+        </div>
+      )}
 
       {/* 详情 - 展开动画 */}
       <div
@@ -86,26 +130,8 @@ export function FortuneCard({ fortune }: { fortune: Fortune }) {
               </div>
             </div>
 
-            {/* 每日一言 + 建议 */}
-            <div className="flex flex-col gap-2.5 rounded-lg bg-light-gray px-4 py-3 text-sm">
-              {fortune.hitokoto ? (
-                <div className="flex items-start gap-2">
-                  <Quote className="mt-0.5 h-3.5 w-3.5 shrink-0 text-violet-500" />
-                  <div>
-                    <span className="text-charcoal italic">{fortune.hitokoto.text}</span>
-                    {(fortune.hitokoto.from || fortune.hitokoto.author) && (
-                      <span className="ml-1.5 text-xs text-mid-gray">
-                        —— {fortune.hitokoto.author}{fortune.hitokoto.author && fortune.hitokoto.from ? "·" : ""}{fortune.hitokoto.from}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              ) : (
-                <div className="flex items-start gap-2">
-                  <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
-                  <span className="text-charcoal">{fortune.tip}</span>
-                </div>
-              )}
+            {/* 今日宜饮 */}
+            <div className="rounded-lg bg-light-gray px-4 py-3 text-sm">
               <div className="flex items-center gap-2">
                 <Coffee className="h-3.5 w-3.5 shrink-0 text-amber-700" />
                 <span className="text-charcoal">
