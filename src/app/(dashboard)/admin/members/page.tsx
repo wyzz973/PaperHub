@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { MemberEditButton } from "@/components/member-edit-dialog";
 
 export default async function AdminMembersPage() {
   await requireAdmin();
@@ -28,18 +29,38 @@ export default async function AdminMembersPage() {
           <CardTitle>添加成员</CardTitle>
         </CardHeader>
         <CardContent>
-          <form action={async (formData: FormData) => { "use server"; await addMember(formData); }} className="flex items-end gap-4">
+          <form
+            action={async (formData: FormData) => {
+              "use server";
+              await addMember(formData);
+            }}
+            className="flex items-end gap-4"
+          >
             <div className="space-y-2">
               <Label htmlFor="name">姓名</Label>
               <Input id="name" name="name" required placeholder="姓名" />
             </div>
             <div className="space-y-2">
               <Label htmlFor="email">邮箱</Label>
-              <Input id="email" name="email" type="email" required placeholder="邮箱" autoComplete="off" />
+              <Input
+                id="email"
+                name="email"
+                type="email"
+                required
+                placeholder="邮箱"
+                autoComplete="off"
+              />
             </div>
             <div className="space-y-2">
               <Label htmlFor="password">密码</Label>
-              <Input id="password" name="password" type="password" required placeholder="密码" autoComplete="new-password" />
+              <Input
+                id="password"
+                name="password"
+                type="password"
+                required
+                placeholder="密码"
+                autoComplete="new-password"
+              />
             </div>
             <Button type="submit">添加</Button>
           </form>
@@ -68,37 +89,74 @@ export default async function AdminMembersPage() {
                 {members.map((member) => (
                   <tr key={member.id} className="border-b">
                     <td className="py-3">
-                      <Link href={`/members/${member.id}`} className="text-blue-600 hover:underline">
+                      <Link
+                        href={`/members/${member.id}`}
+                        className="text-blue-600 hover:underline"
+                      >
                         {member.name}
                       </Link>
                     </td>
-                    <td className="py-3 text-muted-foreground">{member.email}</td>
+                    <td className="py-3 text-muted-foreground">
+                      {member.email}
+                    </td>
                     <td className="py-3">
-                      <Badge variant={member.role === "ADMIN" ? "default" : "secondary"}>
+                      <Badge
+                        variant={
+                          member.role === "ADMIN" ? "default" : "secondary"
+                        }
+                      >
                         {member.role === "ADMIN" ? "管理员" : "成员"}
                       </Badge>
                     </td>
                     <td className="py-3">
-                      <Badge variant={member.status === "ACTIVE" ? "default" : "outline"}>
+                      <Badge
+                        variant={
+                          member.status === "ACTIVE" ? "default" : "outline"
+                        }
+                      >
                         {member.status === "ACTIVE" ? "在读" : "已毕业"}
                       </Badge>
                     </td>
                     <td className="py-3">{member.presentations.length}</td>
                     <td className="py-3">{member.papers.length}</td>
                     <td className="py-3">
-                      {member.status === "ACTIVE" ? (
-                        <form action={async () => { "use server"; await updateMemberStatus(member.id, "GRADUATED"); }}>
-                          <Button variant="outline" size="sm" type="submit">
-                            标记毕业
-                          </Button>
-                        </form>
-                      ) : (
-                        <form action={async () => { "use server"; await updateMemberStatus(member.id, "ACTIVE"); }}>
-                          <Button variant="outline" size="sm" type="submit">
-                            恢复在读
-                          </Button>
-                        </form>
-                      )}
+                      <div className="flex gap-2">
+                        <MemberEditButton
+                          member={{
+                            id: member.id,
+                            name: member.name,
+                            email: member.email,
+                            role: member.role,
+                          }}
+                          isAdmin={true}
+                        />
+                        {member.status === "ACTIVE" ? (
+                          <form
+                            action={async () => {
+                              "use server";
+                              await updateMemberStatus(
+                                member.id,
+                                "GRADUATED",
+                              );
+                            }}
+                          >
+                            <Button variant="outline" size="sm" type="submit">
+                              标记毕业
+                            </Button>
+                          </form>
+                        ) : (
+                          <form
+                            action={async () => {
+                              "use server";
+                              await updateMemberStatus(member.id, "ACTIVE");
+                            }}
+                          >
+                            <Button variant="outline" size="sm" type="submit">
+                              恢复在读
+                            </Button>
+                          </form>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}

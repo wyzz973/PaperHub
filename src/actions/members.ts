@@ -1,7 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/auth";
+import { requireAuth, requireAdmin } from "@/lib/auth";
 import { hashPassword } from "@/lib/password";
 import { revalidatePath } from "next/cache";
 
@@ -69,6 +69,52 @@ export async function updateMemberStatus(userId: string, status: string) {
 
   revalidatePath("/members");
   revalidatePath("/schedule");
+  return { success: true };
+}
+
+export async function updateMember(
+  userId: string,
+  data: {
+    name?: string;
+    email?: string;
+    password?: string;
+    role?: string;
+  },
+) {
+  const currentUser = await requireAuth();
+
+  // Only admin can edit others; members can only edit themselves
+  if (currentUser.role !== "ADMIN" && currentUser.id !== userId) {
+    return { success: false, error: "无权编辑此成员" };
+  }
+
+  // Only admin can change role
+  if (data.role && currentUser.role !== "ADMIN") {
+    return { success: false, error: "只有管理员可以修改角色" };
+  }
+
+  const updateData: Record<string, unknown> = {};
+  if (data.name?.trim()) updateData.name = data.name.trim();
+  if (data.email?.trim()) {
+    // Check email uniqueness
+    const existing = await prisma.user.findUnique({ where: { email: data.email.trim() } });
+    if (existing && existing.id !== userId) {
+      return { success: false, error: "该邮箱已被使用" };
+    }
+    updateData.email = data.email.trim();
+  }
+  if (data.password?.trim()) {
+    updateData.password = await hashPassword(data.password.trim());
+  }
+  if (data.role) updateData.role = data.role;
+
+  await prisma.user.update({
+    where: { id: userId },
+    data: updateData,
+  });
+
+  revalidatePath("/admin/members");
+  revalidatePath(`/members/${userId}`);
   return { success: true };
 }
 

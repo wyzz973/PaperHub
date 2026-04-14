@@ -4,13 +4,14 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { MemberEditButton } from "@/components/member-edit-dialog";
 
 export default async function MemberProfilePage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
-  await requireAuth();
+  const currentUser = await requireAuth();
   const { id } = await params;
 
   const member = await prisma.user.findUnique({
@@ -50,7 +51,20 @@ export default async function MemberProfilePage({
     <div className="space-y-6">
       {/* 成员信息头部 */}
       <div>
-        <h1 className="font-cal text-3xl font-bold">{member.name}</h1>
+        <div className="flex items-center justify-between">
+          <h1 className="font-cal text-3xl font-bold">{member.name}</h1>
+          {(currentUser.role === "ADMIN" || currentUser.id === member.id) && (
+            <MemberEditButton
+              member={{
+                id: member.id,
+                name: member.name,
+                email: member.email,
+                role: member.role,
+              }}
+              isAdmin={currentUser.role === "ADMIN"}
+            />
+          )}
+        </div>
         <p className="mt-1 text-muted-foreground">{member.email}</p>
         <div className="mt-2 flex items-center gap-2">
           <Badge variant={member.role === "ADMIN" ? "default" : "secondary"}>
