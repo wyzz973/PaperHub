@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/session";
 import { parsePdfMetadata, parseDoiOrArxiv } from "@/lib/paper-metadata";
+import { searchPaperByTitle } from "@/lib/paper-search";
 import { getAbsolutePath } from "@/lib/upload";
 import { readFile } from "fs/promises";
 
@@ -18,9 +19,40 @@ export async function GET(request: NextRequest) {
   if (authError) return authError;
 
   const lookup = request.nextUrl.searchParams.get("lookup");
+  const titleQuery = request.nextUrl.searchParams.get("title");
+
+  // Title-based search via OpenAlex + CrossRef
+  if (titleQuery?.trim()) {
+    try {
+      const result = await searchPaperByTitle(titleQuery.trim());
+      if (!result) {
+        return NextResponse.json(
+          { error: "未找到匹配的论文", metadata: null },
+          { status: 404 }
+        );
+      }
+      return NextResponse.json({
+        metadata: {
+          title: result.title,
+          authors: result.authors,
+          year: result.year,
+          venue: result.venue,
+          doi: result.doi,
+        },
+      });
+    } catch (err) {
+      console.error("Title search failed:", err);
+      return NextResponse.json(
+        { error: "查询失败，请稍后重试", metadata: null },
+        { status: 500 }
+      );
+    }
+  }
+
+  // DOI / arXiv ID lookup
   if (!lookup?.trim()) {
     return NextResponse.json(
-      { error: "Missing lookup parameter" },
+      { error: "Missing lookup or title parameter" },
       { status: 400 }
     );
   }

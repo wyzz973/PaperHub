@@ -12,7 +12,7 @@ import { TagSelect } from "@/components/tag-select";
 import { PaperDedupAlert } from "@/components/paper-dedup-alert";
 import { addPaper } from "@/actions/papers";
 import type { DedupResult } from "@/lib/dedup";
-import { Loader2 } from "lucide-react";
+import { Loader2, Search } from "lucide-react";
 
 export default function NewPaperPage() {
   const router = useRouter();
@@ -35,6 +35,10 @@ export default function NewPaperPage() {
   // DOI/arXiv lookup
   const [lookupId, setLookupId] = useState("");
   const [lookingUp, setLookingUp] = useState(false);
+
+  // Title search state
+  const [searching, setSearching] = useState(false);
+  const [searchMsg, setSearchMsg] = useState("");
 
   // Dedup state
   const [dedup, setDedup] = useState<DedupResult | null>(null);
@@ -104,6 +108,35 @@ export default function NewPaperPage() {
       console.error("Lookup failed:", err);
     } finally {
       setLookingUp(false);
+    }
+  }
+
+  async function handleTitleSearch() {
+    if (!title.trim() || title.trim().length < 10) return;
+    setSearching(true);
+    setSearchMsg("");
+    try {
+      const res = await fetch(
+        `/api/parse-pdf?title=${encodeURIComponent(title.trim())}`
+      );
+      const data = await res.json();
+      if (res.ok && data.metadata) {
+        const m = data.metadata;
+        if (m.authors) {
+          setAuthors(Array.isArray(m.authors) ? m.authors.filter(Boolean).join(", ") : m.authors);
+        }
+        if (m.year) setYear(String(m.year));
+        if (m.venue) setVenue(m.venue);
+        if (m.doi) setDoi(m.doi);
+        setSearchMsg("已自动补全论文信息");
+      } else {
+        setSearchMsg("未找到匹配的论文");
+      }
+    } catch {
+      setSearchMsg("查询失败，请稍后重试");
+    } finally {
+      setSearching(false);
+      setTimeout(() => setSearchMsg(""), 4000);
     }
   }
 
@@ -191,12 +224,35 @@ export default function NewPaperPage() {
       <div className="space-y-4 rounded-xl border border-border-gray bg-card p-4">
         <div className="space-y-1.5">
           <Label htmlFor="title">标题 *</Label>
-          <Input
-            id="title"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="论文标题"
-          />
+          <div className="flex gap-2">
+            <Input
+              id="title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="论文标题"
+              className="flex-1"
+            />
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleTitleSearch}
+              disabled={searching || !title.trim() || title.trim().length < 10}
+              className="shrink-0 h-9 px-3"
+            >
+              {searching ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <Search className="size-4" />
+              )}
+              <span className="ml-1.5">自动补全</span>
+            </Button>
+          </div>
+          {searchMsg && (
+            <p className={`text-xs ${searchMsg.includes("已自动") ? "text-green-600" : "text-mid-gray"}`}>
+              {searchMsg}
+            </p>
+          )}
         </div>
 
         <div className="space-y-1.5">
