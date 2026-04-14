@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { requireAuth } from "@/lib/auth";
 import { Input } from "@/components/ui/input";
 import { PaperCard } from "@/components/paper-card";
+import { SearchEasterEgg } from "@/components/search-easter-egg";
 
 const STATUS_FILTERS = [
   { value: "", label: "全部" },
@@ -74,6 +75,7 @@ export default async function PapersPage({
         </Link>
       </div>
 
+      <SearchEasterEgg>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <form className="relative flex-1" action="/papers" method="get">
           <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-mid-gray" />
@@ -110,6 +112,7 @@ export default async function PapersPage({
           })}
         </div>
       </div>
+      </SearchEasterEgg>
 
       {papers.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border-gray py-16">

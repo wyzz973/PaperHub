@@ -36,7 +36,7 @@ export function PaperCard({
 
   return (
     <Link href={`/papers/${id}`} className="block">
-      <div className="rounded-xl bg-card p-4 shadow-card transition-shadow hover:shadow-card-hover">
+      <div data-paper-card className="rounded-xl bg-card p-4 shadow-card transition-shadow hover:shadow-card-hover">
         <div className="mb-2 flex items-start justify-between gap-2">
           <h3 className="font-cal text-charcoal line-clamp-2 text-sm font-semibold leading-snug">
             {title}
