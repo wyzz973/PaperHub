@@ -3,6 +3,7 @@ import { readFile, stat } from "fs/promises";
 import path from "path";
 import { assertAuthenticated } from "@/lib/session";
 import { UPLOAD_DIR } from "@/lib/upload";
+import { convertPptToPdf } from "@/lib/ppt-preview";
 
 const MIME_TYPES: Record<string, string> = {
   ".pdf": "application/pdf",
@@ -10,6 +11,8 @@ const MIME_TYPES: Record<string, string> = {
   ".pptx":
     "application/vnd.openxmlformats-officedocument.presentationml.presentation",
 };
+
+const PPT_EXTENSIONS = new Set([".ppt", ".pptx"]);
 
 export async function GET(
   request: NextRequest,
@@ -37,10 +40,27 @@ export async function GET(
     }
 
     const ext = path.extname(absolutePath).toLowerCase();
-    const contentType = MIME_TYPES[ext] || "application/octet-stream";
     const action = request.nextUrl.searchParams.get("action") || "view";
     const filename = path.basename(absolutePath);
 
+    // PPT preview: convert to PDF and serve that instead
+    if (action === "view" && PPT_EXTENSIONS.has(ext)) {
+      const pdfPath = await convertPptToPdf(relativePath);
+      if (pdfPath) {
+        const pdfBuffer = await readFile(pdfPath);
+        const pdfStat = await stat(pdfPath);
+        return new NextResponse(pdfBuffer, {
+          headers: {
+            "Content-Type": "application/pdf",
+            "Content-Disposition": "inline",
+            "Content-Length": String(pdfStat.size),
+          },
+        });
+      }
+      // Conversion failed — fall through to download the original
+    }
+
+    const contentType = MIME_TYPES[ext] || "application/octet-stream";
     const disposition =
       action === "download"
         ? `attachment; filename="${encodeURIComponent(filename)}"`

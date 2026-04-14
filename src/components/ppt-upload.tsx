@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Upload, FileText, Download, RefreshCw, Loader2 } from "lucide-react";
+import { Upload, FileText, Download, RefreshCw, Loader2, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { buttonVariants } from "@/components/ui/button";
 import { uploadPpt } from "@/actions/sessions";
@@ -56,6 +56,15 @@ export function PptUpload({
             <p className="text-sm font-medium text-green-800">PPT 已上传</p>
           </div>
           <div className="flex gap-2">
+            <a
+              href={`/api/files/${pptPath}?action=view`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
+              <ExternalLink className="size-3.5" />
+              预览
+            </a>
             <a
               href={`/api/files/${pptPath}?action=download`}
               className={buttonVariants({ variant: "outline", size: "sm" })}

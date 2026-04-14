@@ -191,13 +191,24 @@ export default async function PaperDetailPage({
                   </div>
                   <div className="flex items-center gap-2">
                     {pres.pptPath && (
-                      <a
-                        href={`/api/files/${pres.pptPath}?action=download`}
-                        className={buttonVariants({ variant: "ghost", size: "sm" })}
-                      >
-                        <Download className="size-3.5" />
-                        PPT
-                      </a>
+                      <>
+                        <a
+                          href={`/api/files/${pres.pptPath}?action=view`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={buttonVariants({ variant: "ghost", size: "sm" })}
+                        >
+                          <ExternalLink className="size-3.5" />
+                          预览
+                        </a>
+                        <a
+                          href={`/api/files/${pres.pptPath}?action=download`}
+                          className={buttonVariants({ variant: "ghost", size: "sm" })}
+                        >
+                          <Download className="size-3.5" />
+                          下载
+                        </a>
+                      </>
                     )}
                     <Link
                       href={`/sessions/${pres.sessionId}`}
