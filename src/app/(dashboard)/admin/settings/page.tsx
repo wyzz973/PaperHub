@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
-import { setConfig, generateShareToken, revokeShareToken } from "@/actions/settings";
+import { setConfig, generateShareToken, revokeShareToken, saveAutoGenConfig, triggerAutoGenerate } from "@/actions/settings";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,11 +10,17 @@ import { Badge } from "@/components/ui/badge";
 export default async function AdminSettingsPage() {
   await requireAdmin();
 
-  const [webhookConfig, dayConfig, shareTokens] = await Promise.all([
+  const [webhookConfig, dayConfig, shareTokens, autoGenConfigs, semesterConfigs] = await Promise.all([
     prisma.systemConfig.findUnique({ where: { key: "feishu_webhook" } }),
     prisma.systemConfig.findUnique({ where: { key: "meeting_day" } }),
     prisma.shareToken.findMany({ orderBy: { createdAt: "desc" } }),
+    prisma.systemConfig.findMany({ where: { key: { startsWith: "session_auto_" } } }),
+    prisma.systemConfig.findMany({ where: { key: { in: ["semester_start", "semester_end"] } } }),
   ]);
+
+  const autoGen = new Map(
+    [...autoGenConfigs, ...semesterConfigs].map((c) => [c.key, c.value]),
+  );
 
   const weekdays = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
 
@@ -78,6 +84,135 @@ export default async function AdminSettingsPage() {
               </select>
             </div>
             <Button type="submit">保存</Button>
+          </form>
+        </CardContent>
+      </Card>
+
+      {/* 组会自动生成 */}
+      <Card>
+        <CardHeader>
+          <CardTitle>组会自动生成</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form
+            action={async (formData: FormData) => {
+              "use server";
+              await saveAutoGenConfig({
+                enabled: formData.get("enabled") === "on",
+                day: formData.get("autoDay") as string,
+                time: formData.get("time") as string,
+                advanceWeeks: formData.get("advanceWeeks") as string,
+                papersCount: formData.get("papersCount") as string,
+                semesterStart: formData.get("semesterStart") as string,
+                semesterEnd: formData.get("semesterEnd") as string,
+              });
+            }}
+            className="space-y-4"
+          >
+            <div className="flex items-center gap-3">
+              <input
+                type="checkbox"
+                id="enabled"
+                name="enabled"
+                defaultChecked={autoGen.get("session_auto_enabled") === "true"}
+                className="size-4"
+              />
+              <Label htmlFor="enabled">启用自动生成</Label>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="autoDay">每周几开会</Label>
+                <select
+                  id="autoDay"
+                  name="autoDay"
+                  defaultValue={autoGen.get("session_auto_day") ?? "3"}
+                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                >
+                  {weekdays.map((label, i) => (
+                    <option key={i} value={String(i)}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="autoTime">开会时间</Label>
+                <Input
+                  id="autoTime"
+                  name="time"
+                  type="time"
+                  defaultValue={autoGen.get("session_auto_time") ?? "14:00"}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="advanceWeeks">提前生成周数</Label>
+                <select
+                  id="advanceWeeks"
+                  name="advanceWeeks"
+                  defaultValue={autoGen.get("session_auto_advance_weeks") ?? "4"}
+                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                >
+                  {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+                    <option key={n} value={String(n)}>
+                      {n} 周
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="papersCount">每次汇报论文篇数</Label>
+                <select
+                  id="papersCount"
+                  name="papersCount"
+                  defaultValue={autoGen.get("session_auto_papers_count") ?? "2"}
+                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                >
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <option key={n} value={String(n)}>
+                      {n} 篇
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="semesterStart">学期开始日期</Label>
+                <Input
+                  id="semesterStart"
+                  name="semesterStart"
+                  type="date"
+                  defaultValue={autoGen.get("semester_start") ?? ""}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="semesterEnd">学期结束日期</Label>
+                <Input
+                  id="semesterEnd"
+                  name="semesterEnd"
+                  type="date"
+                  defaultValue={autoGen.get("semester_end") ?? ""}
+                />
+              </div>
+            </div>
+
+            <div className="flex gap-3">
+              <Button type="submit">保存设置</Button>
+              <Button
+                type="button"
+                variant="outline"
+                formAction={async () => {
+                  "use server";
+                  await triggerAutoGenerate();
+                }}
+              >
+                立即生成
+              </Button>
+            </div>
           </form>
         </CardContent>
       </Card>
