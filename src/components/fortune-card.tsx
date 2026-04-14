@@ -55,12 +55,12 @@ export function FortuneCard({ fortune }: { fortune: Fortune }) {
             &ldquo;
           </span>
 
-          <p className="relative text-[13.5px] leading-relaxed text-charcoal/75 pl-1 line-clamp-2" style={{ fontStyle: "italic" }}>
+          <p className="relative text-base leading-relaxed text-charcoal/80 pl-1 line-clamp-2" style={{ fontStyle: "italic" }}>
             {displayText}
           </p>
 
           {hitokoto && hasSource && (
-            <p className="relative mt-1.5 text-[11px] text-mid-gray/70 text-right pr-1">
+            <p className="relative mt-2 text-xs text-mid-gray/70 text-right pr-1">
               —— {hitokoto.author}{hitokoto.author && hitokoto.from ? " · " : ""}<span className="text-mid-gray/50">{hitokoto.from}</span>
             </p>
           )}
