@@ -75,7 +75,7 @@ export default async function PapersPage({
         </Link>
       </div>
 
-      <SearchEasterEgg>
+      <SearchEasterEgg query={q}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <form className="relative flex-1" action="/papers" method="get">
           <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-mid-gray" />
