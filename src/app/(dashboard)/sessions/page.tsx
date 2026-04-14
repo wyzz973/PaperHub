@@ -6,6 +6,7 @@ import { autoGenerateSessions } from "@/lib/auto-generate";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { DatePicker } from "@/components/date-picker";
 import {
   Card,
   CardHeader,
@@ -101,7 +102,7 @@ export default async function SessionsPage({
             }}
             className="flex items-center gap-2"
           >
-            <Input name="date" type="date" required className="h-8 w-auto" />
+            <DatePicker name="date" required placeholder="选择日期" className="w-[160px]" />
             <Button type="submit" size="sm">
               <Plus className="size-4" />
               创建组会

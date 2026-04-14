@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -p 13973",
     "build": "next build",
-    "start": "next start",
+    "start": "next start -p 13973",
     "lint": "eslint",
     "cron": "tsx cron/index.ts"
   },
@@ -20,6 +20,7 @@
     "better-sqlite3": "^12.8.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "date-fns": "^4.1.0",
     "iron-session": "^8.0.4",
     "lucide-react": "^1.8.0",
     "next": "16.2.3",
@@ -28,6 +29,7 @@
     "pdf-parse": "^2.4.5",
     "prisma": "^7.7.0",
     "react": "19.2.4",
+    "react-day-picker": "^9.14.0",
     "react-dom": "19.2.4",
     "shadcn": "^4.2.0",
     "sonner": "^2.0.7",

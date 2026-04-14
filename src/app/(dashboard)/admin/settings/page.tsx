@@ -3,6 +3,7 @@ import { requireAdmin } from "@/lib/auth";
 import { setConfig, generateShareToken, revokeShareToken, saveAutoGenConfig, triggerAutoGenerate } from "@/actions/settings";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/date-picker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
@@ -180,24 +181,20 @@ export default async function AdminSettingsPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="semesterStart">学期开始日期</Label>
-                <Input
-                  id="semesterStart"
+                <Label>学期开始日期</Label>
+                <DatePicker
                   name="semesterStart"
-                  type="date"
-                  key={`start-${autoGen.get("semester_start") ?? ""}`}
                   defaultValue={autoGen.get("semester_start") || undefined}
+                  placeholder="选择开始日期"
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="semesterEnd">学期结束日期</Label>
-                <Input
-                  id="semesterEnd"
+                <Label>学期结束日期</Label>
+                <DatePicker
                   name="semesterEnd"
-                  type="date"
-                  key={`end-${autoGen.get("semester_end") ?? ""}`}
                   defaultValue={autoGen.get("semester_end") || undefined}
+                  placeholder="选择结束日期"
                 />
               </div>
             </div>
