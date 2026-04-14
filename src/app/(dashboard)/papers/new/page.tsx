@@ -24,6 +24,7 @@ export default function NewPaperPage() {
   const [year, setYear] = useState("");
   const [venue, setVenue] = useState("");
   const [doi, setDoi] = useState("");
+  const [arxivId, setArxivId] = useState("");
   const [note, setNote] = useState("");
   const [tags, setTags] = useState<string[]>([]);
 
@@ -36,9 +37,10 @@ export default function NewPaperPage() {
   const [lookupId, setLookupId] = useState("");
   const [lookingUp, setLookingUp] = useState(false);
 
-  // Title search state
+  // Title search + PDF download state
   const [searching, setSearching] = useState(false);
   const [searchMsg, setSearchMsg] = useState("");
+  const [downloading, setDownloading] = useState(false);
 
   // Dedup state
   const [dedup, setDedup] = useState<DedupResult | null>(null);
@@ -128,7 +130,13 @@ export default function NewPaperPage() {
         if (m.year) setYear(String(m.year));
         if (m.venue) setVenue(m.venue);
         if (m.doi) setDoi(m.doi);
+        if (m.arxivId) setArxivId(m.arxivId);
         setSearchMsg("已自动补全论文信息");
+
+        // 自动尝试下载 PDF
+        if ((m.doi || m.arxivId) && !pdfPath) {
+          tryDownloadPdf(m.doi, m.arxivId);
+        }
       } else {
         setSearchMsg("未找到匹配的论文");
       }
@@ -136,7 +144,32 @@ export default function NewPaperPage() {
       setSearchMsg("查询失败，请稍后重试");
     } finally {
       setSearching(false);
-      setTimeout(() => setSearchMsg(""), 4000);
+    }
+  }
+
+  async function tryDownloadPdf(paperDoi?: string, paperArxivId?: string) {
+    if (!paperDoi && !paperArxivId) return;
+    setDownloading(true);
+    setSearchMsg((prev) => prev + "，正在尝试下载 PDF...");
+    try {
+      const res = await fetch("/api/download-paper", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ doi: paperDoi, arxivId: paperArxivId }),
+      });
+      const data = await res.json();
+      if (res.ok && data.pdfPath) {
+        setPdfPath(data.pdfPath);
+        const sizeKB = Math.round(data.size / 1024);
+        setSearchMsg(`已自动补全并下载 PDF (${sizeKB}KB, 来源: ${data.source})`);
+      } else {
+        setSearchMsg("已自动补全论文信息（PDF 未找到开放获取版本）");
+      }
+    } catch {
+      setSearchMsg("已自动补全论文信息（PDF 下载失败）");
+    } finally {
+      setDownloading(false);
+      setTimeout(() => setSearchMsg(""), 6000);
     }
   }
 
@@ -151,6 +184,7 @@ export default function NewPaperPage() {
         year: year ? parseInt(year, 10) : undefined,
         venue: venue.trim() || undefined,
         doi: doi.trim() || undefined,
+        arxivId: arxivId.trim() || undefined,
         note: note.trim() || undefined,
         tags,
         pdfPath: pdfPath || undefined,
@@ -248,8 +282,9 @@ export default function NewPaperPage() {
               <span className="ml-1.5">自动补全</span>
             </Button>
           </div>
-          {searchMsg && (
+          {(searchMsg || downloading) && (
             <p className={`text-xs ${searchMsg.includes("已自动") ? "text-green-600" : "text-mid-gray"}`}>
+              {downloading && <span className="inline-block mr-1 animate-spin">⏳</span>}
               {searchMsg}
             </p>
           )}

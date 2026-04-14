@@ -40,6 +40,7 @@ export async function GET(request: NextRequest) {
           year: result.year,
           venue: result.venue,
           doi: result.doi,
+          arxivId: result.arxivId,
         },
       });
     } catch (err) {

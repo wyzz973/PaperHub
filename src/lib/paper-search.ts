@@ -11,6 +11,7 @@ export interface PaperSearchResult {
   year: number | null;
   venue: string | null;
   doi: string | null;
+  arxivId: string | null;
 }
 
 /** OpenAlex API — 免费无需注册，100k 请求/天 */
@@ -35,12 +36,26 @@ async function searchOpenAlex(title: string): Promise<PaperSearchResult | null> 
     const matchCount = queryWords.filter((w: string) => resultTitle.includes(w)).length;
     if (queryWords.length > 0 && matchCount / queryWords.length < 0.5) return null;
 
+    // 提取 arXiv ID (OpenAlex ids 格式: {openalex_id, doi, ...})
+    let arxivId: string | null = null;
+    const ids = work.ids || {};
+    if (ids.openalex) {
+      // OpenAlex 的 biblio 字段里可能有 arXiv
+    }
+    // 从 alternate host locations 提取 arXiv
+    for (const loc of work.locations || []) {
+      const landingUrl = loc.landing_page_url || "";
+      const match = landingUrl.match(/arxiv\.org\/abs\/([0-9.]+)/);
+      if (match) { arxivId = match[1]; break; }
+    }
+
     return {
       title: work.title || "",
       authors: (work.authorships || []).map((a: { author?: { display_name?: string } }) => a.author?.display_name || "").filter(Boolean),
       year: work.publication_year || null,
       venue: work.primary_location?.source?.display_name || null,
       doi: work.doi ? work.doi.replace("https://doi.org/", "") : null,
+      arxivId,
     };
   } catch {
     return null;
@@ -70,6 +85,7 @@ async function searchCrossRef(title: string): Promise<PaperSearchResult | null> 
       year: item.published?.["date-parts"]?.[0]?.[0] || null,
       venue: Array.isArray(item["container-title"]) ? item["container-title"][0] : null,
       doi: item.DOI || null,
+      arxivId: null,
     };
   } catch {
     return null;
